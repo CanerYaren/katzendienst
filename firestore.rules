@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /familien/{code} {
+      allow get, create, update: if code.size() >= 20;
+    }
+    match /familien/{code}/{rest=**} {
+      allow get, create, update: if code.size() >= 20;
+    }
+  }
+}

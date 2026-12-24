@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katzendienst</title>
+<meta name="theme-color" content="#f07a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Katzendienst">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, ermutigend – für Kinder und Papa
+   IDEA: ein Futternapf-Anhänger am Kühlschrank, der jeden Morgen sagt, wer dran ist
+   PICTURE: Simba und Minos sitzen oben im orangen Band und warten auf ihr Frühstück
+   COLOUR and TYPE: Mandarine-Orange dominiert, Nachtblau als Stütze, Minzgrün für "erledigt"; Fredoka rund und freundlich
+   LAYOUT: oben Band mit Katzen und Name, darunter Karten, unten Tab-Leiste wie eine echte App */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ef,#15131a);--card:light-dark(#ffffff,#221f29);--ink:light-dark(#2a1d14,#f6ece3);
+--mute:light-dark(#8a7565,#a99c92);--line:light-dark(#f1e1d2,#332e3a);
+--orange:#f07a1a;--orange2:#ffb066;--night:#26304a;--mint:#22b07d;--mintbg:light-dark(#e3f7ef,#183329);--red:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{background:linear-gradient(170deg,var(--orange),#e8620c);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 0;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.2px}
+.me{background:rgba(255,255,255,.22);border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:end;gap:6px;margin-top:10px}
+.hero small{font-size:15px;opacity:.9}
+.who{font-size:clamp(38px,11vw,52px);font-weight:700;line-height:1.02;margin:2px 0 6px}
+.say{font-size:16px;opacity:.95;margin:0 0 18px;max-width:30ch}
+.cats{width:150px;height:118px;display:block}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(120,60,10,.35)}
+.card h2{font-size:19px;margin:0 0 12px;font-weight:600}
+.task{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:16px;background:light-dark(#fff3e6,#2b2633);margin-bottom:10px;text-align:left;min-height:62px;transition:background .2s}
+.task .ic{font-size:28px;width:40px;text-align:center}
+.task .t{flex:1;font-weight:500}
+.task .ck{width:32px;height:32px;border-radius:50%;border:3px solid var(--orange2);display:grid;place-items:center;flex:none}
+.task.on{background:var(--mintbg)}
+.task.on .ck{background:var(--mint);border-color:var(--mint)}
+.task.on .ck::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.task.on .t{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.prog i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .35s}
+.done{background:var(--mintbg);border-radius:18px;padding:16px;text-align:center;font-weight:600;color:light-dark(#11704d,#7fe0b8)}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.day{width:78px;flex:none;font-weight:600}
+.day small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.pill{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:light-dark(#fff3e6,#2b2633);min-height:48px;text-align:left}
+.pill.today{outline:3px solid var(--orange)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--orange2);color:#5a2a00;margin-left:auto;white-space:nowrap}
+.tag.ok{background:var(--mint);color:#fff}
+.stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sb{border-radius:18px;padding:14px 8px;text-align:center;background:light-dark(#fff3e6,#2b2633);min-height:130px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sb .ic{font-size:34px}
+.sb b{font-weight:600;font-size:15px}
+.lv{font-size:13px;padding:3px 10px;border-radius:99px;color:#fff;background:var(--mint)}
+.lv.knapp{background:#f2a20c}.lv.leer{background:var(--red)}
+.shop li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.shop ul{list-style:none;margin:0;padding:0}
+.btn{background:var(--orange);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.alt{background:light-dark(#fff3e6,#2b2633);color:var(--ink)}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:15px;margin-left:auto}
+.lb .row{gap:14px}
+.pts{margin-left:auto;font-size:24px;font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.badge{font-size:13px;padding:3px 9px;border-radius:99px;background:light-dark(#f4ecff,#2d2640);color:light-dark(#5b3a9c,#cdb8ff)}
+.badge.off{opacity:.35}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:6px 0;border-radius:14px;color:var(--mute);min-height:52px}
+nav button span{font-size:22px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--orange);background:light-dark(#fff3e6,#2b2633)}
+nav button.on span{filter:none;opacity:1}
+.sheet{position:fixed;inset:0;background:rgba(20,10,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:20px;font-weight:600}
+.choice{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;margin-bottom:8px;background:light-dark(#fff3e6,#2b2633);min-height:52px;text-align:left}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input,.field select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:10px 16px;border-radius:14px;opacity:0;transition:.25s;z-index:20;font-size:15px;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar"><h1>Katzendienst</h1><button class="me" id="meBtn">Ich bin …</button></div>
+  <div class="hero">
+    <div>
+      <small id="heroSmall">Heute ist dran</small>
+      <div class="who" id="heroWho">…</div>
+      <p class="say" id="heroSay"></p>
+    </div>
+    <svg class="cats" viewBox="0 0 150 118" aria-label="Simba und Minos">
+      <ellipse cx="75" cy="112" rx="70" ry="6" fill="rgba(0,0,0,.15)"/>
+      <!-- Simba -->
+      <g>
+        <path d="M18 112c-4-30 6-52 26-52s30 22 26 52z" fill="#ffc27a"/>
+        <path d="M66 104c14 2 20-6 16-14" stroke="#ffc27a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="48" r="22" fill="#ffc27a"/>
+        <path d="M25 36l2-22 14 12zM63 36l-2-22-14 12z" fill="#ffc27a"/>
+        <path d="M29 30l1-10 7 6zM59 30l-1-10-7 6z" fill="#ff9a8a"/>
+        <circle cx="36" cy="46" r="3.2" fill="#2a1d14"/><circle cx="52" cy="46" r="3.2" fill="#2a1d14"/>
+        <path d="M41 54h6l-3 3z" fill="#e8705f"/>
+        <path d="M44 57c0 4-5 4-6 2M44 57c0 4 5 4 6 2" stroke="#2a1d14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M30 76c6 4 22 4 28 0" stroke="#f0a050" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <text x="44" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="#9a5310">Simba</text>
+      </g>
+      <!-- Minos -->
+      <g>
+        <path d="M84 112c-3-26 5-46 24-46s27 20 24 46z" fill="#4a4f63"/>
+        <path d="M130 104c12 0 16-10 10-18" stroke="#4a4f63" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="108" cy="56" r="20" fill="#4a4f63"/>
+        <path d="M91 46l1-20 13 11zM125 46l-1-20-13 11z" fill="#4a4f63"/>
+        <path d="M95 41l1-9 6 5zM121 41l-1-9-6 5z" fill="#ff9a8a"/>
+        <ellipse cx="101" cy="55" rx="3.2" ry="4" fill="#c8f06a"/><ellipse cx="115" cy="55" rx="3.2" ry="4" fill="#c8f06a"/>
+        <ellipse cx="101" cy="55.5" rx="1.2" ry="3" fill="#1b1d26"/><ellipse cx="115" cy="55.5" rx="1.2" ry="3" fill="#1b1d26"/>
+        <path d="M105 63h6l-3 3z" fill="#ff9a8a"/>
+        <text x="108" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="#e4e6ef">Minos</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <!-- HEUTE -->
+  <section id="v-heute">
+    <div class="card">
+      <h2 id="taskTitle">Heute zu tun</h2>
+      <div id="tasks"></div>
+      <div class="prog"><i id="progBar" style="width:0"></i></div>
+      <p class="hint" id="progTxt"></p>
+    </div>
+    <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div></div>
+    <div class="card">
+      <h2>Morgen dran</h2>
+      <div id="tomorrow"></div>
+    </div>
+    <p class="demo" id="modeTxt"></p>
+  </section>
+
+  <!-- PLAN -->
+  <section id="v-plan" hidden>
+    <div class="card">
+      <h2>Die nächsten 14 Tage</h2>
+      <p class="hint" style="margin:-6px 0 8px">Tippe auf einen Tag, um zu tauschen.</p>
+      <div id="plan"></div>
+    </div>
+    <div class="card">
+      <h2>Reihenfolge</h2>
+      <div id="orderList"></div>
+      <button class="btn alt" id="setupBtn" style="margin-top:10px">Einstellungen</button>
+    </div>
+  </section>
+
+  <!-- VORRAT -->
+  <section id="v-vorrat" hidden>
+    <div class="card">
+      <h2>Vorrat melden</h2>
+      <p class="hint" style="margin:-6px 0 12px">Tippen: voll → knapp → leer</p>
+      <div class="stock" id="stock"></div>
+    </div>
+    <div class="card shop">
+      <h2>Einkaufen</h2>
+      <ul id="shop"></ul>
+    </div>
+  </section>
+
+  <!-- PUNKTE -->
+  <section id="v-punkte" hidden>
+    <div class="card lb">
+      <h2>Rangliste</h2>
+      <div id="board"></div>
+      <p class="hint">10 Punkte pro erledigtem Dienst · 5 Extra-Punkte, wenn du für jemanden einspringst.</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="heute" class="on"><span>🐾</span>Heute</button>
+  <button data-v="plan"><span>📅</span>Plan</button>
+  <button data-v="vorrat"><span>🥫</span>Vorrat</button>
+  <button data-v="punkte"><span>🏆</span>Punkte</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script type="module">
+/* =================== KONFIGURATION ===================
+   Nach der Firebase-Einrichtung hier eintragen (siehe Anleitung).
+   Solange FIREBASE_CONFIG null ist, läuft die App im Demo-Modus
+   (Daten nur auf diesem Gerät). */
+const FIREBASE_CONFIG = null;
+// Der Familien-Code steht NICHT hier (GitHub ist öffentlich). Jeder gibt ihn
+// beim ersten Start einmal in der App ein; er wird nur auf dem Handy gemerkt.
+let FAMILY_CODE = "";
+/* ===================================================== */
+
+const COLORS = {Caner:"#26304a", "Betül":"#d6457a", Mahir:"#1f8fd6"};
+const PALETTE = ["#26304a","#d6457a","#1f8fd6","#22b07d","#8a5cf6","#e8620c"];
+const TASKS = [
+  {k:"nass",  ic:"🥫", t:"Nassfutter"},
+  {k:"trocken",ic:"🥣", t:"Trockenfutter"},
+  {k:"wasser",ic:"💧", t:"Frisches Wasser"},
+  {k:"klo",   ic:"🧹", t:"Katzenklo sauber machen"}
+];
+const STOCK = [
+  {k:"trocken", ic:"🥣", t:"Trockenfutter"},
+  {k:"nass",    ic:"🥫", t:"Nassfutter"},
+  {k:"streu",   ic:"🪣", t:"Katzenstreu"}
+];
+const LEVELS = ["voll","knapp","leer"];
+const SAYINGS = [
+  "Simba und Minos sitzen schon vor dem Napf – du bist ihr Held!",
+  "Minos sagt: Miau. Das heißt übersetzt: Danke, {name}!",
+  "Ein sauberes Klo ist für Katzen wie ein frisch gemachtes Bett.",
+  "Wusstest du? Katzen schlafen bis zu 16 Stunden am Tag. Frühstück ist also wichtig!",
+  "Simba hat dich heute zum Lieblingsmenschen gewählt.",
+  "Fünf Minuten für dich, ein glücklicher Tag für zwei Katzen.",
+  "Profis füllen zuerst das Wasser auf. Du bist ein Profi, {name}.",
+  "Heute gibt's Bonus-Schnurren für pünktliche Bedienung.",
+  "Katzen merken sich, wer sie füttert. Du sammelst gerade Freundschaftspunkte.",
+  "Minos hat gehört, dass du der schnellste Napf-Füller im Haus bist.",
+  "Wusstest du? Katzen trinken lieber frisches, bewegtes Wasser.",
+  "Simba würde dir einen High-Five geben, wenn er Daumen hätte.",
+  "Jeder Haken bringt dich näher an die Spitze der Rangliste!",
+  "Kleine Aufgabe, große Wirkung: zwei zufriedene Bäuche.",
+  "Heute ist ein guter Tag für eine Serie. Schaffst du sie?",
+  "Wusstest du? Eine Katze hat 32 Muskeln in jedem Ohr. Sie hört dich schon kommen!",
+  "Teamwork: Du machst den Dienst, Simba und Minos machen das Schnurren.",
+  "Erst Katzen, dann Kakao. So läuft das bei Champions.",
+  "Minos hat einen Plan: dir nachher um die Beine zu streichen.",
+  "Wusstest du? Katzen schnurren auch, um sich selbst zu beruhigen.",
+  "Du bist heute der Chef-Koch im Katzenrestaurant, {name}!",
+  "Ein Dienst am Morgen vertreibt Kummer und Sorgen.",
+  "Simba hat dich in sein Tagebuch geschrieben: 'Bester Mensch'.",
+  "Wusstest du? Katzen sehen im Dunkeln sechsmal besser als wir.",
+  "Los geht's, {name} – die Kunden warten schon!",
+  "Sauberes Klo, volle Näpfe, stolze Familie.",
+  "Jeder Tag, an dem du dabei bist, zählt für deine Serie.",
+  "Minos meint, dein Timing heute ist purrr-fekt."
+];
+const BADGES = [
+  {k:"first", t:"Erster Dienst", test:s=>s.done>=1},
+  {k:"five",  t:"5 Dienste", test:s=>s.done>=5},
+  {k:"twenty",t:"20 Dienste", test:s=>s.done>=20},
+  {k:"streak3",t:"3er-Serie", test:s=>s.best>=3},
+  {k:"streak7",t:"7er-Serie", test:s=>s.best>=7},
+  {k:"hero",  t:"Einspringer", test:s=>s.helped>=1},
+  {k:"early", t:"Frühaufsteher", test:s=>s.early>=3},
+  {k:"detect",t:"Vorrats-Detektiv", test:s=>s.reports>=3}
+];
+
+/* ---------- Hilfsfunktionen ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fkey = s => "d" + s.replaceAll("-","");                 // Feldname für Firestore
+const addDays = (d,n) => {const x=new Date(d); x.setDate(x.getDate()+n); return x;};
+const parse = s => {const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d);};
+const diffDays = (a,b) => Math.round((Date.UTC(...ymd(b)) - Date.UTC(...ymd(a)))/864e5);
+const ymd = s => {const [y,m,d]=s.split("-").map(Number); return [y,m-1,d];};
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const colorOf = (n,i) => COLORS[n] || PALETTE[i % PALETTE.length];
+const today = () => dkey(new Date());
+const ls = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const hash = s => {let h=0; for(const c of s) h=(h*31 + c.charCodeAt(0))|0; return Math.abs(h);};
+
+const DEFAULT = () => ({order:["Caner","Betül","Mahir"], anchor: today(), overrides:{}, tage:{}, stock:{}, reports:{}});
+
+/* ---------- Speicher: Demo (lokal) oder Firebase ---------- */
+const DEL = Symbol("del");
+function setPath(obj, path, val){
+  const parts = path.split("."); let o = obj;
+  for(let i=0;i<parts.length-1;i++){ o[parts[i]] ??= {}; o = o[parts[i]]; }
+  if(val === DEL) delete o[parts.at(-1)]; else o[parts.at(-1)] = val;
+}
+function demoStore(){
+  let state; try{ state = JSON.parse(ls.get("kd-demo")) }catch{}
+  state ||= DEFAULT(); let cb = ()=>{};
+  return {
+    mode:"demo",
+    subscribe(f){ cb=f; f(structuredClone(state)); },
+    async update(changes){ for(const [p,v] of Object.entries(changes)) setPath(state,p,v); ls.set("kd-demo", JSON.stringify(state)); cb(structuredClone(state)); },
+    async writePlan(){}
+  };
+}
+async function firebaseStore(){
+  const V = "10.12.2";
+  const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs  = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+  const ref = fs.doc(db, "familien", FAMILY_CODE);
+  const planRef = fs.doc(db, "familien", FAMILY_CODE, "plan", "tage");
+  const snap = await fs.getDoc(ref);
+  if(!snap.exists()) await fs.setDoc(ref, DEFAULT());
+  let lastPlan = "";
+  return {
+    mode:"firebase",
+    subscribe(f){ fs.onSnapshot(ref, s => f(Object.assign(DEFAULT(), s.data()||{}))); },
+    async update(changes){
+      const c = {}; for(const [p,v] of Object.entries(changes)) c[p] = v===DEL ? fs.deleteField() : v;
+      await fs.updateDoc(ref, c);
+    },
+    async writePlan(plan){ const j = JSON.stringify(plan); if(j===lastPlan) return; lastPlan=j; await fs.setDoc(planRef, plan); }
+  };
+}
+
+/* ---------- Logik ---------- */
+let S = DEFAULT(), store, me = ls.get("kd-me");
+function personFor(day){
+  if(S.overrides?.[fkey(day)]) return S.overrides[fkey(day)];
+  const n = S.order.length; if(!n) return "?";
+  const i = ((diffDays(S.anchor, day) % n) + n) % n;
+  return S.order[i];
+}
+function sayingFor(day, name){ return SAYINGS[hash(day + name) % SAYINGS.length].replaceAll("{name}", name); }
+function dayData(day){ return S.tage?.[fkey(day)] || {}; }
+function isDone(day){ const t = dayData(day).tasks||{}; return TASKS.every(x=>t[x.k]); }
+
+function stats(){
+  const out = {}; S.order.forEach(n => out[n] = {points:0, done:0, helped:0, early:0, best:0, cur:0, reports: S.reports?.[n]||0});
+  const keys = Object.keys(S.tage||{}).sort();
+  for(const k of keys){
+    const d = S.tage[k]; if(!d.by || !d.complete) continue;
+    const day = `${k.slice(1,5)}-${k.slice(5,7)}-${k.slice(7,9)}`;
+    const p = out[d.by]; if(!p) continue;
+    p.done++; p.points += 10;
+    if(personFor(day) !== d.by){ p.helped++; p.points += 5; }
+    if(d.at && new Date(d.at).getHours() < 8) p.early++;
+  }
+  // Serien: aufeinanderfolgende eigene Dienste (bis heute)
+  for(const n of S.order){
+    let cur=0, best=0; const start = addDays(new Date(), -120);
+    for(let i=0;i<=120;i++){
+      const day = dkey(addDays(start,i)); if(personFor(day)!==n) continue;
+      const d = dayData(day);
+      if(d.complete && d.by===n){ cur++; best=Math.max(best,cur); }
+      else if(day !== today()) cur = 0;
+    }
+    out[n].best = best; out[n].cur = cur;
+  }
+  return out;
+}
+
+/* ---------- Darstellung ---------- */
+function avatar(n){ const i = S.order.indexOf(n); return `<span class="av" style="background:${colorOf(n,i)}">${esc(n[0]||"?")}</span>`; }
+
+function render(){
+  const t = today(), who = personFor(t), mine = me && me===who;
+  $("meBtn").textContent = me ? `Ich bin ${me}` : "Wer bist du?";
+  $("heroSmall").textContent = mine ? "Heute bist DU dran," : "Heute ist dran";
+  $("heroWho").textContent = mine ? who + "!" : who;
+  $("heroSay").textContent = sayingFor(t, who);
+
+  // Aufgaben
+  const dd = dayData(t), tk = dd.tasks || {};
+  $("tasks").innerHTML = TASKS.map(x => `<button class="task ${tk[x.k]?"on":""}" data-task="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}</span><span class="ck"></span></button>`).join("");
+  const n = TASKS.filter(x=>tk[x.k]).length;
+  $("progBar").style.width = (n/TASKS.length*100)+"%";
+  $("progTxt").textContent = n===TASKS.length ? "Alles erledigt!" : `${n} von ${TASKS.length} erledigt`;
+  $("doneCard").hidden = !dd.complete;
+  if(dd.complete){
+    const time = dd.at ? new Date(dd.at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}) : "";
+    $("doneTxt").textContent = `Erledigt von ${dd.by}${time?" um "+time:""} – Simba und Minos sind satt und glücklich.`;
+  }
+
+  // Morgen
+  const tm = dkey(addDays(new Date(),1)), tw = personFor(tm);
+  $("tomorrow").innerHTML = `<div class="pill">${avatar(tw)}<span>${esc(tw)}${me===tw?" (du)":""}</span></div>`;
+
+  // Plan
+  let rows = "";
+  for(let i=0;i<14;i++){
+    const d = addDays(new Date(), i), k = dkey(d), p = personFor(k), sw = !!S.overrides?.[fkey(k)];
+    const lab = i===0 ? "Heute" : i===1 ? "Morgen" : WD[d.getDay()];
+    rows += `<div class="row"><div class="day">${lab}<small>${d.getDate()}.${d.getMonth()+1}.</small></div>
+      <button class="pill ${i===0?"today":""}" data-swap="${k}">${avatar(p)}<span>${esc(p)}</span>
+      ${dayData(k).complete ? '<span class="tag ok">erledigt</span>' : sw ? '<span class="tag">getauscht</span>' : ""}</button></div>`;
+  }
+  $("plan").innerHTML = rows;
+  $("orderList").innerHTML = S.order.map((p,i)=>`<div class="row"><div class="day">${i+1}.</div><div class="pill">${avatar(p)}<span>${esc(p)}</span></div></div>`).join("");
+
+  // Vorrat
+  $("stock").innerHTML = STOCK.map(x => { const lv = S.stock?.[x.k]?.level || "voll";
+    return `<button class="sb" data-stock="${x.k}"><span class="ic">${x.ic}</span><b>${x.t}</b><span class="lv ${lv}">${lv}</span></button>`; }).join("");
+  const need = STOCK.filter(x => (S.stock?.[x.k]?.level||"voll") !== "voll");
+  $("shop").innerHTML = need.length ? need.map(x => { const s = S.stock[x.k];
+    return `<li><span style="font-size:24px">${x.ic}</span><span>${x.t}<br><small style="color:var(--mute)">${esc(s.level)} · gemeldet von ${esc(s.by||"?")}</small></span><button class="btn sm" data-bought="${x.k}">Gekauft</button></li>`; }).join("")
+    : `<li><span>Alles da. Simba und Minos sind versorgt.</span></li>`;
+
+  // Punkte
+  const st = stats();
+  const ranked = [...S.order].sort((a,b)=>st[b].points-st[a].points);
+  $("board").innerHTML = ranked.map((p,i)=>{ const s = st[p];
+    return `<div class="row">${avatar(p)}<div><b>${["🥇","🥈","🥉"][i]||""} ${esc(p)}</b>
+      <div style="font-size:14px;color:var(--mute)">${s.done} Dienste · Serie ${s.cur} (Rekord ${s.best})</div>
+      <div class="badges">${BADGES.map(b=>`<span class="badge ${b.test(s)?"":"off"}">${b.t}</span>`).join("")}</div></div>
+      <div class="pts">${s.points}</div></div>`; }).join("");
+
+  $("modeTxt").textContent = store?.mode==="firebase" ? "Verbunden – alle Handys sehen dasselbe." : "Demo-Modus: Daten nur auf diesem Gerät.";
+
+  // Plan für die Kurzbefehle (nächste 60 Tage)
+  if(store?.mode==="firebase"){
+    const plan = {}; for(let i=0;i<60;i++){ const k = dkey(addDays(new Date(),i)), p = personFor(k); plan[fkey(k)] = p; plan["s"+fkey(k).slice(1)] = sayingFor(k,p); }
+    store.writePlan(plan).catch(()=>{});
+  }
+}
+
+/* ---------- Interaktion ---------- */
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
+function openSheet(html){ $("sheetIn").innerHTML = html; $("sheet").classList.add("open"); }
+function closeSheet(){ $("sheet").classList.remove("open"); }
+$("sheet").addEventListener("click", e => { if(e.target.id==="sheet") closeSheet(); });
+
+function askMe(){
+  openSheet(`<h3>Wer bist du?</h3>${S.order.map(p=>`<button class="choice" data-me="${esc(p)}">${avatar(p)}${esc(p)}</button>`).join("")}<p class="hint">Wird nur auf diesem Handy gemerkt.</p>`);
+}
+$("meBtn").onclick = askMe;
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.v){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
+    ["heute","plan","vorrat","punkte"].forEach(v => $("v-"+v).hidden = v!==b.dataset.v); window.scrollTo(0,0); return; }
+  if(b.dataset.me){ me = b.dataset.me; ls.set("kd-me", me); closeSheet(); render(); toast(`Hallo ${me}!`); return; }
+
+  if(b.dataset.task){
+    if(!me){ askMe(); return; }
+    const t = today(), k = fkey(t), dd = dayData(t), on = !(dd.tasks||{})[b.dataset.task];
+    const tasks = {...(dd.tasks||{}), [b.dataset.task]: on};
+    const all = TASKS.every(x=>tasks[x.k]);
+    const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on};
+    if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.at`] = new Date().toISOString(); }
+    if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.at`] = DEL; }
+    await save(ch);
+    if(all && !dd.complete){ celebrate(); toast(personFor(t)===me ? "+10 Punkte! Super gemacht 🎉" : "+15 Punkte! Danke fürs Einspringen 🦸"); }
+    return;
+  }
+  if(b.dataset.swap){
+    const k = b.dataset.swap, cur = personFor(k);
+    openSheet(`<h3>Wer macht den Dienst am ${parse(k).getDate()}.${parse(k).getMonth()+1}.?</h3>
+      ${S.order.map(p=>`<button class="choice" data-setday="${k}" data-p="${esc(p)}">${avatar(p)}${esc(p)}${p===cur?" ✓":""}</button>`).join("")}
+      ${S.overrides?.[fkey(k)] ? `<button class="btn alt" data-setday="${k}" data-p="" style="width:100%">Zurück zur normalen Reihenfolge</button>` : ""}`);
+    return;
+  }
+  if(b.dataset.setday !== undefined){
+    const k = b.dataset.setday, p = b.dataset.p;
+    await save({[`overrides.${fkey(k)}`]: p ? p : DEL}); closeSheet(); toast(p ? `${p} übernimmt den Dienst.` : "Normale Reihenfolge."); return;
+  }
+  if(b.dataset.stock){
+    if(!me){ askMe(); return; }
+    const k = b.dataset.stock, lv = S.stock?.[k]?.level || "voll", nx = LEVELS[(LEVELS.indexOf(lv)+1)%3];
+    const ch = {[`stock.${k}`]: {level:nx, by:me, at:new Date().toISOString()}};
+    if(nx!=="voll") ch[`reports.${me}`] = (S.reports?.[me]||0) + 1;
+    await save(ch); if(nx!=="voll") toast(`${STOCK.find(x=>x.k===k).t}: ${nx} – danke fürs Melden!`); return;
+  }
+  if(b.dataset.bought){ await save({[`stock.${b.dataset.bought}`]: {level:"voll", by:me||"?", at:new Date().toISOString()}}); toast("Prima, wieder aufgefüllt!"); return; }
+  if(b.id==="setupBtn"){ setup(); return; }
+  if(b.id==="saveSetup"){
+    const names = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
+    if(names.length<1){ toast("Mindestens ein Name"); return; }
+    const first = $("fToday").value; const idx = Math.max(0, names.indexOf(first));
+    // Anker so setzen, dass "first" heute dran ist
+    await save({order:names, anchor: dkey(addDays(new Date(), -idx))}); closeSheet(); toast("Gespeichert"); return;
+  }
+});
+
+function setup(){
+  openSheet(`<h3>Einstellungen</h3>
+    <label class="field"><span>Namen in Reihenfolge (mit Komma)</span><input id="fNames" value="${esc(S.order.join(", "))}"></label>
+    <label class="field"><span>Wer ist heute dran?</span><select id="fToday">${S.order.map(p=>`<option ${p===personFor(today())?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
+    <p class="hint" style="margin-bottom:12px">Getauschte Tage bleiben erhalten.</p>
+    <button class="btn" id="saveSetup" style="width:100%">Speichern</button>`);
+  $("fNames").addEventListener("input", () => { const n = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
+    $("fToday").innerHTML = n.map(p=>`<option>${esc(p)}</option>`).join(""); });
+}
+
+async function save(ch){ try{ await store.update(ch); } catch(err){ console.error(err); toast("Speichern hat nicht geklappt – Internet?"); } }
+
+/* ---------- Konfetti ---------- */
+function celebrate(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("fx"), x = c.getContext("2d"); c.width = innerWidth*devicePixelRatio; c.height = innerHeight*devicePixelRatio; x.scale(devicePixelRatio,devicePixelRatio);
+  const cols = ["#f07a1a","#22b07d","#d6457a","#1f8fd6","#ffd23f"];
+  const ps = Array.from({length:120},()=>({x:innerWidth/2, y:innerHeight*0.35, vx:(Math.random()-.5)*12, vy:Math.random()*-12-4, r:Math.random()*6+4, c:cols[Math.random()*5|0], a:Math.random()*6}));
+  let f=0; (function step(){ x.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of ps){ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.a+=.2; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore(); }
+    if(++f<110) requestAnimationFrame(step); else x.clearRect(0,0,innerWidth,innerHeight); })();
+}
+
+/* ---------- Start ---------- */
+function askCode(){
+  return new Promise(res => {
+    openSheet(`<h3>Familien-Code</h3>
+      <p class="hint" style="margin:-4px 0 12px">Einmal eingeben – Papa kennt den Code.</p>
+      <label class="field"><span>Code</span><input id="fCode" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+      <button class="btn" id="saveCode" style="width:100%">Verbinden</button>`);
+    $("saveCode").onclick = () => { const c = $("fCode").value.trim().toLowerCase();
+      if(c.length < 20){ toast("Der Code ist zu kurz"); return; }
+      ls.set("kd-code", c); closeSheet(); res(c); };
+  });
+}
+
+(async () => {
+  FAMILY_CODE = ls.get("kd-code") || "";
+  if(FIREBASE_CONFIG && !FAMILY_CODE) FAMILY_CODE = await askCode();
+  try { store = (FIREBASE_CONFIG && FAMILY_CODE) ? await firebaseStore() : demoStore(); }
+  catch(err){ console.error(err); store = demoStore(); toast("Keine Verbindung – Demo-Modus"); }
+  store.subscribe(s => { S = s; render(); if(!me) askMe(); });
+  // Um Mitternacht neu zeichnen
+  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } }, 60000); render._d = today();
+  if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
