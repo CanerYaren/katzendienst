@@ -208,7 +208,14 @@ nav button.on span{filter:none;opacity:1}
    Nach der Firebase-Einrichtung hier eintragen (siehe Anleitung).
    Solange FIREBASE_CONFIG null ist, läuft die App im Demo-Modus
    (Daten nur auf diesem Gerät). */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAOe2nT4Xwt_Zebe05nd1k5sYyIUXws-As",
+  authDomain: "katzendienst-yaren-6183.firebaseapp.com",
+  projectId: "katzendienst-yaren-6183",
+  storageBucket: "katzendienst-yaren-6183.firebasestorage.app",
+  messagingSenderId: "603833241724",
+  appId: "1:603833241724:web:7c9c1ab9bc0c65bf21f9f9"
+};
 // Der Familien-Code steht NICHT hier (GitHub ist öffentlich). Jeder gibt ihn
 // beim ersten Start einmal in der App ein; er wird nur auf dem Handy gemerkt.
 let FAMILY_CODE = "";
