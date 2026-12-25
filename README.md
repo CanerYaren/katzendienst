@@ -29,3 +29,33 @@ Dann Kurzbefehle → `+` → Name „Katzendienst“:
 
 Danach Automation → `+` → Tageszeit → 07:00, täglich → Sofort ausführen → „Katzendienst“.
 Der Plan reicht 60 Tage und verlängert sich, sobald jemand die App öffnet.
+
+## 4. Mitteilung „Dienst erledigt“ um 08:00 (zweiter Kurzbefehl)
+Kurzbefehle → `+` → Name „Katzendienst erledigt?“:
+
+| # | Aktion | Einstellung |
+|---|---|---|
+| 1 | Datum formatieren | Aktuelles Datum, Format „Eigenes“: `yyyyMMdd` |
+| 2 | URL | `https://firestore.googleapis.com/v1/projects/katzendienst-yaren-6183/databases/(default)/documents/familien/<FAMILIEN-CODE>/plan/erledigt` |
+| 3 | Inhalte von URL abrufen | Methode GET |
+| 4 | Wörterbuchwert abrufen | Wert für `fields.e[Formatiertes Datum].stringValue` aus *Inhalte der URL* |
+| 5 | Wenn | *Wörterbuchwert* hat irgendeinen Wert |
+| 6 | Mitteilung anzeigen | „🐱 [Wörterbuchwert] hat den Katzendienst gemacht.“ |
+| 7 | Sonst | |
+| 8 | Mitteilung anzeigen | „🐱 Der Katzendienst ist noch offen.“ |
+| 9 | Ende Wenn | |
+
+`<FAMILIEN-CODE>` nur auf dem iPhone durch den echten Code ersetzen, nie hier im Repo.
+Danach Automation → `+` → Tageszeit → 08:00, täglich → Sofort ausführen → „Katzendienst erledigt?“.
+
+## Spielregeln
+- **Glücksrad:** einmal pro Tag, für die Person, die den Dienst gemacht hat. 12 gleich grosse Felder: 10 mit Punkten (+2 bis +10), 2 mit Joker.
+- **Tausch-Joker:** gibt den heutigen Dienst ab, dafür übernimmt man den nächsten der anderen Person.
+- **Doppelt-Joker:** verdoppelt die Dienst-Punkte des Tages (nicht die vom Glücksrad).
+- **Familienziel:** alle Punkte zusammen. Ziel und Belohnung sind unter „Punkte“ änderbar.
+- **Geheime Abzeichen:** werden erst sichtbar, wenn jemand sie verdient hat.
+
+## Daten in Firestore
+- `familien/<Code>`: neu dazu `tage.dJJJJMMTT.spin`, `.double`, `.swap`, `.first`, ausserdem `pinn` (Nachrichten, höchstens 50), `ziel` und `fellTausch`. Punkte und Joker berechnet die App daraus.
+- `familien/<Code>/plan/tage`: unverändert (`d…` Name, `s…` Spruch).
+- `familien/<Code>/plan/erledigt`: `eJJJJMMTT` = wer den Dienst gemacht hat. Das Feld fehlt, solange er offen ist.

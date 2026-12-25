@@ -32,11 +32,33 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bar h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.2px}
 .me{background:rgba(255,255,255,.22);border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:end;gap:6px;margin-top:10px}
+.hero{margin-top:10px}
 .hero small{font-size:15px;opacity:.9}
 .who{font-size:clamp(38px,11vw,52px);font-weight:700;line-height:1.02;margin:2px 0 6px}
-.say{font-size:16px;opacity:.95;margin:0 0 18px;max-width:30ch}
-.cats{width:150px;height:118px;display:block}
+.say{font-size:16px;opacity:.95;margin:0 0 12px;max-width:36ch}
+.post{position:relative;background:#fff;color:#2a1d14;border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.35;max-width:440px;margin:0 auto 10px}
+.post b{display:block;font-weight:600;font-size:13px;color:#b3470a}
+.post::after{content:"";position:absolute;bottom:-9px;left:27%;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
+.post.r::after{left:auto;right:27%}
+.post.both::after{left:calc(50% - 10px)}
+.cats{position:relative;display:flex;justify-content:center;gap:10px;margin:0 -18px;padding:0 18px 8px}
+.cats::before{content:"";position:absolute;left:50%;bottom:0;width:min(340px,92%);height:62px;transform:translateX(-50%);border-radius:14px 14px 0 0;background:radial-gradient(circle at 4px 4px,rgba(255,255,255,.16) 2px,transparent 2.6px) 0 0/9px 9px,#c2185b}
+.cat{position:relative;width:136px;padding:0;color:#fff;text-align:center;font-weight:600;font-size:15px;line-height:1.2}
+.cat svg{display:block;width:98px;margin:0 auto;overflow:visible}
+.cat small{display:block;font-weight:400;font-size:13px}
+.cat .tail{transform-origin:94px 118px;animation:tail 2.4s ease-in-out infinite alternate}
+.cat .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.cat:last-child .eye{animation-delay:-1.7s}
+.cat .joy,.cat.happy .sad{display:none}
+.cat.happy .joy{display:inline}
+.cat.happy .tail{animation-duration:.7s}
+.cat.happy svg{animation:purr .5s ease-in-out infinite alternate}
+.cat i{position:absolute;left:50%;top:0;font-style:normal;font-size:24px;opacity:0;pointer-events:none}
+.cat.pet i{animation:heart 1s ease-out}
+@keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes purr{to{transform:translateY(-2px)}}
+@keyframes heart{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1.3)}}
 main{max-width:640px;margin:0 auto;padding:16px}
 .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(120,60,10,.35)}
 .card h2{font-size:19px;margin:0 0 12px;font-weight:600}
@@ -73,15 +95,38 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .btn.alt{background:light-dark(#fff3e6,#2b2633);color:var(--ink)}
 .btn.sm{padding:6px 12px;min-height:38px;font-size:15px;margin-left:auto}
 .lb .row{gap:14px}
-.pts{margin-left:auto;font-size:24px;font-weight:700}
+.pts{flex:none;margin-left:auto;font-size:24px;font-weight:700}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .badge{font-size:13px;padding:3px 9px;border-radius:99px;background:light-dark(#f4ecff,#2d2640);color:light-dark(#5b3a9c,#cdb8ff)}
 .badge.off{opacity:.35}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:6px 0;border-radius:14px;color:var(--mute);min-height:52px}
+button.badge{min-height:30px;background:light-dark(#fff0c9,#3d3115);color:light-dark(#7a5200,#ffd979)}
+.wheel{position:relative;width:min(300px,78vw);margin:4px auto 16px}
+.wheel svg{display:block;width:100%;transition:transform 4s cubic-bezier(.12,.75,.12,1)}
+.wheel::before{content:"";position:absolute;z-index:1;top:-6px;left:50%;transform:translateX(-50%);border:13px solid transparent;border-bottom:0;border-top:22px solid var(--red)}
+.win{text-align:center;font-weight:600;font-size:19px;min-height:56px;margin:0 0 10px}
+.joker{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.joker:first-child{border-top:0}
+.joker .ic{font-size:28px;flex:none}
+.joker .btn{flex:none}
+.joker small{display:block;color:var(--mute);font-size:14px}
+.wide{width:100%;margin-top:12px}
+.goal{font-size:28px;font-weight:700}
+.goal small{font-size:16px;font-weight:400;color:var(--mute)}
+.write{display:flex;gap:8px}
+.write textarea{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:none;height:68px}
+.write textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.msg{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.msg:first-child{border-top:0}
+.msg .c{flex:1;overflow-wrap:anywhere;white-space:pre-line}
+.msg small{color:var(--mute);font-size:13px}
+.msg .x{color:var(--mute);width:44px;height:44px;margin:-8px -8px 0 0;flex:none;font-size:18px}
+.msg.auto .av{background:var(--mintbg)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:6px 0;border-radius:14px;color:var(--mute);min-height:52px}
 nav button span{font-size:22px;filter:grayscale(1);opacity:.7}
 nav button.on{color:var(--orange);background:light-dark(#fff3e6,#2b2633)}
 nav button.on span{filter:none;opacity:1}
+nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font:600 12px/20px Fredoka,system-ui,sans-serif;text-align:center}
 .sheet{position:fixed;inset:0;background:rgba(20,10,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.open{display:flex}
 .sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
@@ -102,52 +147,28 @@ nav button.on span{filter:none;opacity:1}
 <header class="top">
   <div class="bar"><h1>Katzendienst</h1><button class="me" id="meBtn">Ich bin …</button></div>
   <div class="hero">
-    <div>
-      <small id="heroSmall">Heute ist dran</small>
-      <div class="who" id="heroWho">…</div>
-      <p class="say" id="heroSay"></p>
-    </div>
-    <svg class="cats" viewBox="0 0 150 118" aria-label="Simba und Minos">
-      <ellipse cx="75" cy="112" rx="70" ry="6" fill="rgba(0,0,0,.15)"/>
-      <!-- Simba -->
-      <g>
-        <path d="M18 112c-4-30 6-52 26-52s30 22 26 52z" fill="#ffc27a"/>
-        <path d="M66 104c14 2 20-6 16-14" stroke="#ffc27a" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <circle cx="44" cy="48" r="22" fill="#ffc27a"/>
-        <path d="M25 36l2-22 14 12zM63 36l-2-22-14 12z" fill="#ffc27a"/>
-        <path d="M29 30l1-10 7 6zM59 30l-1-10-7 6z" fill="#ff9a8a"/>
-        <circle cx="36" cy="46" r="3.2" fill="#2a1d14"/><circle cx="52" cy="46" r="3.2" fill="#2a1d14"/>
-        <path d="M41 54h6l-3 3z" fill="#e8705f"/>
-        <path d="M44 57c0 4-5 4-6 2M44 57c0 4 5 4 6 2" stroke="#2a1d14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <path d="M30 76c6 4 22 4 28 0" stroke="#f0a050" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <text x="44" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="#9a5310">Simba</text>
-      </g>
-      <!-- Minos -->
-      <g>
-        <path d="M84 112c-3-26 5-46 24-46s27 20 24 46z" fill="#4a4f63"/>
-        <path d="M130 104c12 0 16-10 10-18" stroke="#4a4f63" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <circle cx="108" cy="56" r="20" fill="#4a4f63"/>
-        <path d="M91 46l1-20 13 11zM125 46l-1-20-13 11z" fill="#4a4f63"/>
-        <path d="M95 41l1-9 6 5zM121 41l-1-9-6 5z" fill="#ff9a8a"/>
-        <ellipse cx="101" cy="55" rx="3.2" ry="4" fill="#c8f06a"/><ellipse cx="115" cy="55" rx="3.2" ry="4" fill="#c8f06a"/>
-        <ellipse cx="101" cy="55.5" rx="1.2" ry="3" fill="#1b1d26"/><ellipse cx="115" cy="55.5" rx="1.2" ry="3" fill="#1b1d26"/>
-        <path d="M105 63h6l-3 3z" fill="#ff9a8a"/>
-        <text x="108" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="#e4e6ef">Minos</text>
-      </g>
-    </svg>
+    <small id="heroSmall">Heute ist dran</small>
+    <div class="who" id="heroWho">…</div>
+    <p class="say" id="heroSay"></p>
   </div>
+  <div class="post" id="post" aria-live="polite"></div>
+  <div class="cats" id="cats"></div>
 </header>
 
 <main>
   <!-- HEUTE -->
   <section id="v-heute">
+    <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div><div id="spinBox"></div></div>
     <div class="card">
       <h2 id="taskTitle">Heute zu tun</h2>
       <div id="tasks"></div>
       <div class="prog"><i id="progBar" style="width:0"></i></div>
       <p class="hint" id="progTxt"></p>
     </div>
-    <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div></div>
+    <div class="card" id="jokerCard" hidden>
+      <h2>Deine Joker</h2>
+      <div id="jokers"></div>
+    </div>
     <div class="card">
       <h2>Morgen dran</h2>
       <div id="tomorrow"></div>
@@ -184,10 +205,27 @@ nav button.on span{filter:none;opacity:1}
 
   <!-- PUNKTE -->
   <section id="v-punkte" hidden>
+    <div class="card">
+      <h2>Unser Familienziel</h2>
+      <div id="goal"></div>
+    </div>
     <div class="card lb">
       <h2>Rangliste</h2>
       <div id="board"></div>
-      <p class="hint">10 Punkte pro erledigtem Dienst · 5 Extra-Punkte, wenn du für jemanden einspringst.</p>
+      <p class="hint">10 Punkte pro erledigtem Dienst · 5 Extra-Punkte, wenn du für jemanden einspringst · nach dem Dienst einmal am Glücksrad drehen.</p>
+    </div>
+  </section>
+
+  <!-- PINNWAND -->
+  <section id="v-pinn" hidden>
+    <div class="card">
+      <h2>Nachricht an die Familie</h2>
+      <div class="write"><textarea id="msgTxt" maxlength="280" aria-label="Nachricht" placeholder="Was gibt es Neues?"></textarea></div>
+      <button class="btn wide" id="sendMsg">Anpinnen</button>
+    </div>
+    <div class="card">
+      <h2>Pinnwand</h2>
+      <div id="msgs"></div>
     </div>
   </section>
 </main>
@@ -197,6 +235,7 @@ nav button.on span{filter:none;opacity:1}
   <button data-v="plan"><span>📅</span>Plan</button>
   <button data-v="vorrat"><span>🥫</span>Vorrat</button>
   <button data-v="punkte"><span>🏆</span>Punkte</button>
+  <button data-v="pinn"><span>📌</span>Pinnwand<em id="unread" hidden></em></button>
 </nav>
 
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
@@ -276,6 +315,54 @@ const BADGES = [
   {k:"detect",t:"Vorrats-Detektiv", test:s=>s.reports>=3}
 ];
 
+// Geheime Abzeichen: Name und Grund sieht man erst, wenn man sie hat
+const SECRETS = [
+  {k:"klo",    t:"🚽 Klo-Held", why:"3-mal zuerst das Katzenklo gemacht", test:s=>s.kloFirst>=3},
+  {k:"voegel", t:"🐦 Vor den Vögeln", why:"Dienst vor 06:30 Uhr erledigt", test:s=>s.dawn>=1},
+  {k:"eule",   t:"🦉 Nachteule", why:"Dienst erst nach 20 Uhr erledigt", test:s=>s.owl>=1},
+  {k:"glueck", t:"🍀 Glückspilz", why:"10 Punkte am Glücksrad gewonnen", test:s=>s.jackpot>=1},
+  {k:"joker",  t:"🃏 Joker-Profi", why:"3 Joker gespielt", test:s=>s.played>=3},
+  {k:"retter", t:"🦸 Retter in der Not", why:"3-mal eingesprungen", test:s=>s.helped>=3},
+  {k:"wichtel",t:"🎄 Weihnachtswichtel", why:"Dienst an Weihnachten gemacht", test:s=>s.xmas>=1},
+  {k:"wochenende",t:"🛋️ Wochenend-Held", why:"5 Dienste am Wochenende gemacht", test:s=>s.weekend>=5}
+];
+// Glücksrad: 12 gleich grosse Felder, also jedes gleich wahrscheinlich
+const PRIZES = {
+  p2:{l:"+2", p:2}, p3:{l:"+3", p:3}, p5:{l:"+5", p:5}, p10:{l:"+10", p:10},
+  tausch:{l:"🔄", t:"einen Tausch-Joker"}, doppelt:{l:"✨", t:"einen Doppelt-Joker"}
+};
+const WHEEL = ["p2","p5","p3","tausch","p2","p3","p10","p2","p5","doppelt","p3","p2"];
+const prizeText = k => PRIZES[k]?.t || `${PRIZES[k]?.p||0} Extrapunkte`;
+const GOAL = {punkte:500, text:"Familien-Ausflug", ab:0, n:0};
+
+// Fellfarben: Fell, Zeichnung, Brust. Tauschen geht in den Einstellungen.
+const FUR = [["#c98238","#94561d","#e9b878"], ["#e2b475","#b98545","#f8e6c6"]];
+const CATS = [
+  {n:"Simba", happyAt:2, mood:["hungrig","neugierig","zufrieden","glücklich","schnurrt"]},
+  {n:"Minos", happyAt:4, mood:["beleidigt","skeptisch","wachsam","fast versöhnt","schnurrt"]}
+];
+// Post der Katzen, je nach Anzahl erledigter Aufgaben. Wer: 0 Simba, 1 Minos, 2 beide
+const POST = [
+  [[1,"Es ist {zeit} Uhr. Mein Napf ist leer. Ich merke mir das."],
+   [1,"Wir liegen auf dem pinken Teppich und warten. Lange schon."],
+   [0,"{name}? {name}! Ich habe deinen Namen geübt. Jetzt Frühstück?"],
+   [0,"Ich habe in den Napf geschaut. Und nochmals. Immer noch leer."],
+   [1,"Ich bin nicht sauer. Nur sehr, sehr enttäuscht. Es ist {zeit} Uhr."]],
+  [[0,"Oh, es passiert etwas! Weiter so, {name}."],
+   [1,"Ein Anfang. Mehr sage ich dazu nicht."],
+   [0,"Ich habe etwas gehört! Minos, wach auf!"]],
+  [[1,"Halb fertig. Ich schaue dir ganz genau zu."],
+   [0,"Ich schnurre schon mal. Minos wartet noch ab."],
+   [1,"Simba ist leicht zu beeindrucken. Ich nicht."]],
+  [[0,"Nur noch eine Sache, dann gibt es Schnurren!"],
+   [1,"Fast. Ich überlege, ob ich dir verzeihe."],
+   [0,"So nah dran! Ich halte die Pfoten gedrückt."]],
+  [[2,"Alles erledigt! Der Teppich gehört jetzt wieder uns. Prrrr."],
+   [1,"Gut gemacht, {name}. Sag Simba nicht, dass ich das geschrieben habe."],
+   [0,"Bauch voll, Klo sauber, Leben schön. Danke, {name}!"],
+   [2,"Bitte nicht stören. Wir schnurren gerade."]]
+];
+
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -308,6 +395,7 @@ function demoStore(){
     mode:"demo",
     subscribe(f){ cb=f; f(structuredClone(state)); },
     async update(changes){ for(const [p,v] of Object.entries(changes)) setPath(state,p,v); ls.set("kd-demo", JSON.stringify(state)); cb(structuredClone(state)); },
+    async transact(f){ const ch = f(structuredClone(state)); if(ch) await this.update(ch); return !!ch; },
     async writePlan(){}
   };
 }
@@ -318,22 +406,35 @@ async function firebaseStore(){
   const db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
   const ref = fs.doc(db, "familien", FAMILY_CODE);
   const planRef = fs.doc(db, "familien", FAMILY_CODE, "plan", "tage");
+  // Eigenes Dokument, damit das Erneuern des 60-Tage-Plans es nie überschreibt
+  const doneRef = fs.doc(db, "familien", FAMILY_CODE, "plan", "erledigt");
+  const conv = o => { const c = {}; for(const [p,v] of Object.entries(o)) c[p] = v===DEL ? fs.deleteField() : v; return c; };
   const snap = await fs.getDoc(ref);
   if(!snap.exists()) await fs.setDoc(ref, DEFAULT());
   let lastPlan = "";
   return {
     mode:"firebase",
     subscribe(f){ fs.onSnapshot(ref, s => f(Object.assign(DEFAULT(), s.data()||{}))); },
-    async update(changes){
-      const c = {}; for(const [p,v] of Object.entries(changes)) c[p] = v===DEL ? fs.deleteField() : v;
-      await fs.updateDoc(ref, c);
+    // "erledigt" wird zusammen mit den Haken gespeichert: entweder beides oder nichts
+    async update(changes, erledigt){
+      const b = fs.writeBatch(db); b.update(ref, conv(changes));
+      if(erledigt) b.set(doneRef, conv(erledigt), {merge:true});
+      await b.commit();
+    },
+    // Prüft am aktuellen Stand auf dem Server, damit z. B. zwei Handys nicht beide drehen können
+    transact(f){
+      return fs.runTransaction(db, async tx => {
+        const ch = f(Object.assign(DEFAULT(), (await tx.get(ref)).data()||{}));
+        if(ch) tx.update(ref, conv(ch));
+        return !!ch;
+      });
     },
     async writePlan(plan){ const j = JSON.stringify(plan); if(j===lastPlan) return; lastPlan=j; await fs.setDoc(planRef, plan); }
   };
 }
 
 /* ---------- Logik ---------- */
-let S = DEFAULT(), store, me = ls.get("kd-me");
+let S = DEFAULT(), spinning = false, store, me = ls.get("kd-me");
 function personFor(day){
   if(S.overrides?.[fkey(day)]) return S.overrides[fkey(day)];
   const n = S.order.length; if(!n) return "?";
@@ -345,15 +446,28 @@ function dayData(day){ return S.tage?.[fkey(day)] || {}; }
 function isDone(day){ const t = dayData(day).tasks||{}; return TASKS.every(x=>t[x.k]); }
 
 function stats(){
-  const out = {}; S.order.forEach(n => out[n] = {points:0, done:0, helped:0, early:0, best:0, cur:0, reports: S.reports?.[n]||0});
+  const neu = n => ({points:0, done:0, helped:0, early:0, best:0, cur:0, reports: S.reports?.[n]||0,
+    tausch:0, doppelt:0, played:0, jackpot:0, kloFirst:0, dawn:0, owl:0, xmas:0, weekend:0});
+  const out = {}; S.order.forEach(n => out[n] = neu(n));
   const keys = Object.keys(S.tage||{}).sort();
   for(const k of keys){
-    const d = S.tage[k]; if(!d.by || !d.complete) continue;
+    const d = S.tage[k];
+    if(d.swap){ const w = out[d.swap.by] ??= neu(d.swap.by); w.tausch--; w.played++; }
+    if(!d.by || !d.complete) continue;
     const day = `${k.slice(1,5)}-${k.slice(5,7)}-${k.slice(7,9)}`;
-    const p = out[d.by]; if(!p) continue;
-    p.done++; p.points += 10;
-    if(personFor(day) !== d.by){ p.helped++; p.points += 5; }
-    if(d.at && new Date(d.at).getHours() < 8) p.early++;
+    const p = out[d.by] ??= neu(d.by);
+    let pts = 10; p.done++;
+    if(personFor(day) !== d.by){ p.helped++; pts += 5; }
+    if(d.double?.by === d.by){ pts *= 2; p.doppelt--; p.played++; }
+    p.points += pts;
+    // Gewinn und Joker zählen nur, solange der Dienst erledigt ist
+    if(d.spin){ const w = out[d.spin.by] ??= neu(d.spin.by), z = d.spin.preis;
+      w.points += PRIZES[z]?.p || 0; if(z==="tausch"||z==="doppelt") w[z]++; if(z==="p10") w.jackpot++; }
+    if(d.first==="klo") p.kloFirst++;
+    if(d.at){ const a = new Date(d.at), m = a.getHours()*60 + a.getMinutes();
+      if(m < 480) p.early++; if(m >= 240 && m < 390) p.dawn++; if(m >= 1200) p.owl++; }
+    if(["12-24","12-25","12-26"].includes(day.slice(5))) p.xmas++;
+    if([0,6].includes(parse(day).getDay())) p.weekend++;
   }
   // Serien: aufeinanderfolgende eigene Dienste (bis heute)
   for(const n of S.order){
@@ -369,7 +483,108 @@ function stats(){
   return out;
 }
 
+const total = st => Object.values(st).reduce((a,p)=>a+p.points, 0);
+const goal = () => ({...GOAL, ...S.ziel});
+const taskCount = day => { const t = dayData(day).tasks||{}; return TASKS.filter(x=>t[x.k]).length; };
+// Wann ist jemand nach heute das nächste Mal dran?
+function nextDuty(n){ for(let i=1;i<60;i++){ const k = dkey(addDays(new Date(),i)); if(personFor(k)===n) return k; } }
+const dm = k => `${parse(k).getDate()}.${parse(k).getMonth()+1}.`;
+const hm = at => at ? new Date(at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}) : "";
+
+// Nachrichten der Familie plus automatische Einträge. Die automatischen werden aus den
+// Haken berechnet und verschwinden darum von selbst, wenn ein Haken zurückgenommen wird.
+function feed(){
+  const f = Object.entries(S.pinn||{}).map(([id,m]) => ({id, by:m.by, at:m.at, text:m.text}));
+  for(let i=0;i<7;i++){
+    const k = dkey(addDays(new Date(),-i)), d = dayData(k);
+    if(d.complete && d.by) f.push({auto:"✅", by:d.by, at:d.at, text:`${d.by} hat den Katzendienst gemacht.`});
+    if(d.complete && d.spin) f.push({auto:"🎡", by:d.spin.by, at:d.spin.at, text:`${d.spin.by} hat am Glücksrad ${prizeText(d.spin.preis)} gewonnen.`});
+    if(d.swap) f.push({auto:"🔄", by:d.swap.by, at:d.swap.at, text:`${d.swap.by} hat den Tausch-Joker gespielt: ${d.swap.mit} übernimmt den ${dm(k)}, ${d.swap.by} dafür den ${dm(d.swap.zurueck)}`});
+  }
+  return f.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+
 /* ---------- Darstellung ---------- */
+function catSvg([f,d,c]){
+  const eye = x => `<circle cx="${x}" cy="54" r="9" fill="#a9b86a"/><ellipse cx="${x}" cy="54" rx="4.5" ry="7" fill="#222"/><circle cx="${x+2}" cy="51" r="2" fill="#fff"/>`;
+  const paw = x => `<ellipse cx="${x}" cy="139" rx="12" ry="8" fill="${f}"/><ellipse cx="${x}" cy="142" rx="9" ry="5" fill="#fff6e6"/>`;
+  return `<svg viewBox="0 0 145 150" aria-hidden="true">
+    <path class="tail" d="M94 122Q134 122 126 80" fill="none" stroke="${f}" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="70" cy="112" rx="38" ry="31" fill="${f}"/><ellipse cx="70" cy="112" rx="20" ry="24" fill="${c}"/>
+    <path d="M32 44Q30 22 36 15Q50 18 60 30ZM108 44Q110 22 104 15Q90 18 80 30Z" fill="${d}"/>
+    <path d="M37 36Q36 26 39 21Q47 24 52 30ZM103 36Q104 26 101 21Q93 24 88 30Z" fill="#f2b8a6"/>
+    <ellipse cx="70" cy="57" rx="43" ry="35" fill="${f}"/>
+    <path d="M44 31Q70 14 96 31Q84 40 70 38Q56 40 44 31Z" fill="${d}" opacity=".55"/>
+    <ellipse cx="60" cy="73" rx="13" ry="10" fill="${c}"/><ellipse cx="80" cy="73" rx="13" ry="10" fill="${c}"/>
+    <g class="sad"><g class="eye">${eye(52)}${eye(88)}</g><path d="M63 80Q70 74 77 80" fill="none" stroke="#4a2c14" stroke-width="2.5" stroke-linecap="round"/></g>
+    <path class="joy" fill="none" stroke="#4a2c14" stroke-width="3" stroke-linecap="round" d="M43 56Q52 46 61 56M79 56Q88 46 97 56M60 73Q65 81 70 73Q75 81 80 73"/>
+    <path d="M65 65h10l-5 6z" fill="#c9705c"/>
+    <path d="M42 70l-24-3M42 75l-23 4M98 70l24-3M98 75l23 4" stroke="#8a7565" stroke-width="1.3"/>
+    ${paw(54)}${paw(86)}</svg>`;
+}
+function renderCats(){
+  const t = today(), n = taskCount(t), box = $("cats"), fell = S.fellTausch ? "1" : "0";
+  // Nur bei Bedarf neu aufbauen, sonst springen die Animationen
+  if(box.dataset.fell !== fell){
+    box.dataset.fell = fell;
+    box.innerHTML = CATS.map((c,i)=>`<button class="cat" data-cat="${i}">${catSvg(FUR[fell==="1" ? 1-i : i])}<i>🧡</i>${c.n}<small></small></button>`).join("");
+  }
+  CATS.forEach((c,i)=>{ const e = box.children[i]; e.classList.toggle("happy", n>=c.happyAt); e.querySelector("small").textContent = c.mood[n]; });
+  const [w,txt] = POST[n][hash(t+n) % POST[n].length], who = dayData(t).by || personFor(t);
+  $("post").className = "post" + ["", " r", " both"][w];
+  const html = `<b>Post von ${w===2 ? CATS.map(c=>c.n).join(" und ") : CATS[w].n}</b>„${esc(txt.replaceAll("{name}", who).replaceAll("{zeit}", hm(new Date())))}“`;
+  if($("post")._h !== html){ $("post")._h = html; $("post").innerHTML = html; }
+}
+
+function renderGames(st){
+  const t = today(), dd = dayData(t), my = st[me];
+  // Glücksrad: einmal pro Tag, für die Person, die den Dienst gemacht hat
+  $("spinBox").innerHTML = !dd.complete || spinning ? "" :
+    dd.spin ? `<p class="hint" style="text-align:center">🎡 ${esc(dd.spin.by)} hat ${prizeText(dd.spin.preis)} gewonnen.</p>` :
+    dd.by===me ? `<button class="btn wide" id="openWheel">🎡 Glücksrad drehen</button>` :
+    `<p class="hint" style="text-align:center">🎡 ${esc(dd.by)} darf noch am Glücksrad drehen.</p>`;
+
+  // Joker
+  const rows = [], mineDone = dd.complete && dd.by===me;
+  if(my?.tausch > 0) rows.push(["🔄","Tausch-Joker",my.tausch,"Gib deinen Dienst heute ab. Dafür übernimmst du den nächsten der anderen Person.",
+    !dd.complete && personFor(t)===me && S.order.length>1 ? "playSwap" : "", "Spielbar, wenn du dran bist und der Dienst noch offen ist."]);
+  if(my?.doppelt > 0 || (mineDone && dd.double)) rows.push(["✨","Doppelt-Joker",Math.max(0,my?.doppelt||0),"Verdoppelt deine Dienst-Punkte von heute.",
+    mineDone && !dd.double ? "playDouble" : "", mineDone ? "Heute schon gespielt." : "Spielbar, sobald du den Dienst erledigt hast."]);
+  $("jokerCard").hidden = !rows.length;
+  $("jokers").innerHTML = rows.map(([ic,n,c,info,id,wait])=>`<div class="joker"><span class="ic">${ic}</span><div><b>${n} × ${c}</b><small>${info}${id?"":" "+wait}</small></div>${id?`<button class="btn sm" id="${id}">Spielen</button>`:""}</div>`).join("");
+
+  // Familienziel
+  const g = goal(), have = Math.max(0, total(st)-g.ab), ok = have>=g.punkte;
+  $("goal").innerHTML = `<div class="goal">${have} <small>von ${g.punkte} Punkten</small></div>
+    <div class="prog"><i style="width:${Math.min(100,have/g.punkte*100)}%"></i></div>
+    ${ok ? `<div class="done" style="margin-top:12px">🎉 Geschafft! Ihr habt euch das verdient: ${esc(g.text)}</div>` : `<p class="hint">Alle Punkte zählen zusammen. Belohnung: ${esc(g.text)}</p>`}
+    ${g.n ? `<p class="hint">Schon ${g.n} ${g.n===1?"Ziel":"Ziele"} erreicht.</p>` : ""}
+    <button class="btn ${ok?"":"alt"} wide" id="editGoal">${ok?"Neues Ziel starten":"Ziel ändern"}</button>`;
+}
+
+function renderFeed(){
+  const f = feed(), open = !$("v-pinn").hidden && !document.hidden;
+  if(open && f[0] && f[0].at > (ls.get("kd-gelesen")||"")) ls.set("kd-gelesen", f[0].at);
+  const seen = ls.get("kd-gelesen") || "", n = f.filter(m => m.by!==me && m.at>seen).length;
+  $("unread").hidden = !n; $("unread").textContent = n>9 ? "9+" : n;
+  $("msgs").innerHTML = f.map(m => { const d = dkey(new Date(m.at)), when = (d===today() ? "heute" : d===dkey(addDays(new Date(),-1)) ? "gestern" : dm(d)) + ", " + hm(m.at);
+    return `<div class="msg ${m.auto?"auto":""}">${m.auto ? `<span class="av">${m.auto}</span>` : avatar(m.by)}
+      <div class="c">${m.auto?"":`<b>${esc(m.by)}</b> `}<small>${when}</small><br>${esc(m.text)}</div>
+      ${!m.auto && m.by===me ? `<button class="x" data-delmsg="${esc(m.id)}" aria-label="Nachricht löschen">✕</button>` : ""}</div>`; }).join("")
+    || `<p class="hint">Noch nichts angepinnt. Schreib die erste Nachricht!</p>`;
+}
+
+// Neu verdiente geheime Abzeichen einmal gross zeigen
+function revealSecrets(){
+  if(!me || spinning || $("sheet").classList.contains("open")) return;
+  const s = stats()[me]; if(!s) return;
+  const key = "kd-geheim-"+me, seen = (ls.get(key)||"").split(","), neu = SECRETS.filter(b => b.test(s) && !seen.includes(b.k));
+  if(!neu.length) return;
+  ls.set(key, [...seen, ...neu.map(b=>b.k)].filter(Boolean).join(","));
+  openSheet(`<h3>Geheimes Abzeichen entdeckt!</h3>${neu.map(b=>`<div class="done" style="margin-bottom:10px"><div style="font-size:22px">${b.t}</div>${b.why}</div>`).join("")}
+    <p class="hint">Verrate den anderen nicht, wofür es das gibt.</p><button class="btn wide" data-close>Juhu!</button>`);
+  celebrate();
+}
 function avatar(n){ const i = S.order.indexOf(n); return `<span class="av" style="background:${colorOf(n,i)}">${esc(n[0]||"?")}</span>`; }
 
 function render(){
@@ -379,6 +594,8 @@ function render(){
   $("heroWho").textContent = mine ? who + "!" : who;
   $("heroSay").textContent = sayingFor(t, who);
 
+  renderCats();
+
   // Aufgaben
   const dd = dayData(t), tk = dd.tasks || {};
   $("tasks").innerHTML = TASKS.map(x => `<button class="task ${tk[x.k]?"on":""}" data-task="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}</span><span class="ck"></span></button>`).join("");
@@ -387,7 +604,7 @@ function render(){
   $("progTxt").textContent = n===TASKS.length ? "Alles erledigt!" : `${n} von ${TASKS.length} erledigt`;
   $("doneCard").hidden = !dd.complete;
   if(dd.complete){
-    const time = dd.at ? new Date(dd.at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}) : "";
+    const time = hm(dd.at);
     $("doneTxt").textContent = `Erledigt von ${dd.by}${time?" um "+time:""} – Simba und Minos sind satt und glücklich.`;
   }
 
@@ -420,9 +637,12 @@ function render(){
   const ranked = [...S.order].sort((a,b)=>st[b].points-st[a].points);
   $("board").innerHTML = ranked.map((p,i)=>{ const s = st[p];
     return `<div class="row">${avatar(p)}<div><b>${["🥇","🥈","🥉"][i]||""} ${esc(p)}</b>
-      <div style="font-size:14px;color:var(--mute)">${s.done} Dienste · Serie ${s.cur} (Rekord ${s.best})</div>
-      <div class="badges">${BADGES.map(b=>`<span class="badge ${b.test(s)?"":"off"}">${b.t}</span>`).join("")}</div></div>
+      <div style="font-size:14px;color:var(--mute)">${s.done} Dienste · Serie ${s.cur} (Rekord ${s.best})${s.tausch+s.doppelt>0 ? ` · 🃏 ${s.tausch+s.doppelt}` : ""}</div>
+      <div class="badges">${BADGES.map(b=>`<span class="badge ${b.test(s)?"":"off"}">${b.t}</span>`).join("")}${SECRETS.map(b=>b.test(s) ? `<button class="badge" data-secret="${b.k}" data-of="${esc(p)}">${b.t}</button>` : `<span class="badge off">❓</span>`).join("")}</div></div>
       <div class="pts">${s.points}</div></div>`; }).join("");
+
+  renderGames(st);
+  renderFeed();
 
   $("modeTxt").textContent = store?.mode==="firebase" ? "Verbunden – alle Handys sehen dasselbe." : "Demo-Modus: Daten nur auf diesem Gerät.";
 
@@ -431,12 +651,13 @@ function render(){
     const plan = {}; for(let i=0;i<60;i++){ const k = dkey(addDays(new Date(),i)), p = personFor(k); plan[fkey(k)] = p; plan["s"+fkey(k).slice(1)] = sayingFor(k,p); }
     store.writePlan(plan).catch(()=>{});
   }
+  setTimeout(revealSecrets, 2800);
 }
 
 /* ---------- Interaktion ---------- */
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 function openSheet(html){ $("sheetIn").innerHTML = html; $("sheet").classList.add("open"); }
-function closeSheet(){ $("sheet").classList.remove("open"); }
+function closeSheet(){ $("sheet").classList.remove("open"); setTimeout(revealSecrets, 400); }
 $("sheet").addEventListener("click", e => { if(e.target.id==="sheet") closeSheet(); });
 
 function askMe(){
@@ -447,7 +668,7 @@ $("meBtn").onclick = askMe;
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.v){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
-    ["heute","plan","vorrat","punkte"].forEach(v => $("v-"+v).hidden = v!==b.dataset.v); window.scrollTo(0,0); return; }
+    ["heute","plan","vorrat","punkte","pinn"].forEach(v => $("v-"+v).hidden = v!==b.dataset.v); renderFeed(); window.scrollTo(0,0); return; }
   if(b.dataset.me){ me = b.dataset.me; ls.set("kd-me", me); closeSheet(); render(); toast(`Hallo ${me}!`); return; }
 
   if(b.dataset.task){
@@ -458,10 +679,67 @@ document.addEventListener("click", async e => {
     const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on};
     if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.at`] = new Date().toISOString(); }
     if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.at`] = DEL; }
-    await save(ch);
+    // Für das Abzeichen: womit wurde angefangen?
+    if(on && !taskCount(t)) ch[`tage.${k}.first`] = b.dataset.task;
+    // Für den Kurzbefehl: eJJJJMMTT = wer es gemacht hat, Feld fehlt solange offen
+    const e = all && !dd.complete ? me : !all && dd.complete ? DEL : null;
+    if(!await save(ch, e && {["e"+k.slice(1)]: e})) return;
     if(all && !dd.complete){ celebrate(); toast(personFor(t)===me ? "+10 Punkte! Super gemacht 🎉" : "+15 Punkte! Danke fürs Einspringen 🦸"); }
     return;
   }
+  if(b.dataset.close !== undefined){ closeSheet(); return; }
+  if(b.dataset.cat){ b.classList.remove("pet"); void b.offsetWidth; b.classList.add("pet");
+    const c = CATS[b.dataset.cat]; toast(b.classList.contains("happy") ? `${c.n}: Prrrrrr …` : `${c.n}: Miau! Erst das Futter.`); return; }
+  if(b.dataset.secret){ const x = SECRETS.find(x=>x.k===b.dataset.secret);
+    toast(b.dataset.of===me || (me && x.test(stats()[me]||{})) ? x.why : `Streng geheim! Frag ${b.dataset.of}.`); return; }
+  if(b.id==="openWheel"){ openWheel(); return; }
+  if(b.id==="spin"){ spin(b); return; }
+  if(b.id==="playDouble"){
+    const t = today(), k = fkey(t);
+    if(await tryPlay(() => { const d = dayData(t); return d.complete && d.by===me && !d.double && stats()[me]?.doppelt>0 && {[`tage.${k}.double`]: {by:me, at:new Date().toISOString()}}; })){ celebrate(); toast("Doppelte Punkte für heute!"); }
+    return;
+  }
+  if(b.id==="playSwap"){
+    const opts = S.order.filter(p=>p!==me).map(p=>[p,nextDuty(p)]).filter(([,k])=>k);
+    openSheet(`<h3>Mit wem tauschst du heute?</h3>${opts.map(([p,k])=>`<button class="choice" data-swapwith="${esc(p)}">${avatar(p)}<span>${esc(p)} übernimmt heute,<br>du dafür den ${dm(k)}</span></button>`).join("")}`);
+    return;
+  }
+  if(b.dataset.swapwith){
+    const t = today(), p = b.dataset.swapwith; closeSheet();
+    if(await tryPlay(() => { const d = dayData(t), z = nextDuty(p);
+      return z && !d.complete && !d.swap && personFor(t)===me && stats()[me]?.tausch>0 && {
+        [`overrides.${fkey(t)}`]: p, [`overrides.${fkey(z)}`]: me,
+        [`tage.${fkey(t)}.swap`]: {by:me, mit:p, zurueck:z, at:new Date().toISOString()}}; })) toast(`Joker gespielt: ${p} übernimmt heute.`);
+    return;
+  }
+  if(b.id==="editGoal"){
+    const g = goal(), neu = total(stats())-g.ab >= g.punkte;
+    openSheet(`<h3>${neu?"Neues Ziel":"Familienziel"}</h3>
+      <label class="field"><span>Punkte</span><input id="gPts" type="number" inputmode="numeric" min="10" value="${g.punkte}"></label>
+      <label class="field"><span>Belohnung</span><input id="gTxt" maxlength="60" value="${esc(g.text)}"></label>
+      <button class="btn" id="saveGoal" data-n="${g.n}" data-neu="${neu?1:""}" style="width:100%">Speichern</button>`);
+    return;
+  }
+  if(b.id==="saveGoal"){
+    const punkte = Math.round(+$("gPts").value), text = $("gTxt").value.trim(), n = +b.dataset.n, neu = b.dataset.neu;
+    if(!(punkte>=10) || !text){ toast("Bitte Punkte (mindestens 10) und Belohnung eingeben"); return; }
+    closeSheet();
+    // Überzählige Punkte nimmt das neue Ziel mit
+    if(await tryPlay(() => { const g = goal(); return g.n===n && {ziel: {punkte, text, ab: neu ? g.ab+g.punkte : g.ab, n: neu ? n+1 : n}}; })) toast("Ziel gespeichert");
+    return;
+  }
+  if(b.id==="sendMsg"){
+    if(!me){ askMe(); return; }
+    const text = $("msgTxt").value.trim(); if(!text){ toast("Schreib zuerst etwas"); return; }
+    const at = new Date().toISOString(), ch = {[`pinn.m${Date.now()}${Math.random().toString(36).slice(2,6)}`]: {by:me, text, at}};
+    // Nur die letzten 50 Nachrichten behalten
+    Object.entries(S.pinn||{}).sort((x,y)=>y[1].at.localeCompare(x[1].at)).slice(49).forEach(([id]) => ch[`pinn.${id}`] = DEL);
+    b.disabled = true;
+    try{ if(await save(ch)){ $("msgTxt").value = ""; toast("Angepinnt!"); } } finally { b.disabled = false; }
+    return;
+  }
+  if(b.dataset.delmsg){ if(await save({[`pinn.${b.dataset.delmsg}`]: DEL})) toast("Nachricht gelöscht"); return; }
+  if(b.id==="swapFur"){ if(await save({fellTausch: !S.fellTausch})) toast("Fellfarben getauscht"); return; }
   if(b.dataset.swap){
     const k = b.dataset.swap, cur = personFor(k);
     openSheet(`<h3>Wer macht den Dienst am ${parse(k).getDate()}.${parse(k).getMonth()+1}.?</h3>
@@ -496,12 +774,46 @@ function setup(){
     <label class="field"><span>Namen in Reihenfolge (mit Komma)</span><input id="fNames" value="${esc(S.order.join(", "))}"></label>
     <label class="field"><span>Wer ist heute dran?</span><select id="fToday">${S.order.map(p=>`<option ${p===personFor(today())?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
     <p class="hint" style="margin-bottom:12px">Getauschte Tage bleiben erhalten.</p>
-    <button class="btn" id="saveSetup" style="width:100%">Speichern</button>`);
+    <button class="btn" id="saveSetup" style="width:100%">Speichern</button>
+    <button class="btn alt wide" id="swapFur">Fellfarben von Simba und Minos tauschen</button>`);
   $("fNames").addEventListener("input", () => { const n = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
     $("fToday").innerHTML = n.map(p=>`<option>${esc(p)}</option>`).join(""); });
 }
 
-async function save(ch){ try{ await store.update(ch); } catch(err){ console.error(err); toast("Speichern hat nicht geklappt – Internet?"); } }
+async function save(ch, erledigt){ try{ await store.update(ch, erledigt); return true; } catch(err){ console.error(err); toast("Speichern hat nicht geklappt – Internet?"); return false; } }
+
+// Spielzug am aktuellen Stand prüfen und speichern. f liefert die Änderungen oder etwas Falsches, wenn es nicht (mehr) geht.
+async function tryPlay(f){
+  try{
+    const ok = await store.transact(s => { S = s; return f() || null; });
+    if(!ok){ render(); toast("Das geht gerade nicht mehr."); }
+    return ok;
+  } catch(err){ console.error(err); toast("Das braucht Internet. Versuch es nochmals."); return false; }
+}
+
+/* ---------- Glücksrad ---------- */
+function openWheel(){
+  const cols = ["#f07a1a","#26304a","#22806a","#c2185b"], pt = a => `${(150+146*Math.sin(a)).toFixed(1)} ${(150-146*Math.cos(a)).toFixed(1)}`, w = Math.PI/WHEEL.length;
+  openSheet(`<h3 style="text-align:center">Glücksrad</h3><div class="wheel"><svg id="wheel" viewBox="0 0 300 300" aria-hidden="true">
+    ${WHEEL.map((k,i)=>`<path d="M150 150L${pt((2*i-1)*w)}A146 146 0 0 1 ${pt((2*i+1)*w)}Z" fill="${cols[i%4]}" stroke="#fff" stroke-width="2"/>
+      <text x="150" y="42" transform="rotate(${i*360/WHEEL.length} 150 150)" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${PRIZES[k].l}</text>`).join("")}
+    <circle cx="150" cy="150" r="24" fill="#fff"/><text x="150" y="159" text-anchor="middle" font-size="24">🐾</text></svg></div>
+    <p class="win" id="win" aria-live="polite">Einmal pro Dienst darfst du drehen.</p><button class="btn" id="spin" style="width:100%">Drehen!</button>`);
+}
+async function spin(btn){
+  btn.disabled = true; spinning = true;
+  const t = today(), i = Math.floor(Math.random()*WHEEL.length), preis = WHEEL[i];
+  const ok = await tryPlay(() => { const d = dayData(t); return d.complete && d.by===me && !d.spin && {[`tage.${fkey(t)}.spin`]: {by:me, preis, at:new Date().toISOString()}}; });
+  const end = () => { spinning = false; render(); };
+  if(!ok){ closeSheet(); end(); return; }
+  const wheel = $("wheel"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(wheel) wheel.style.transform = `rotate(${5*360 - i*360/WHEEL.length}deg)`;
+  setTimeout(() => {
+    end();
+    if(wheel?.isConnected){ $("win").textContent = `Du hast ${prizeText(preis)} gewonnen!`; btn.disabled = false; btn.textContent = "Super!"; btn.id = ""; btn.dataset.close = ""; }
+    celebrate();
+  }, still ? 100 : 4200);
+}
 
 /* ---------- Konfetti ---------- */
 function celebrate(){
@@ -534,7 +846,8 @@ function askCode(){
   catch(err){ console.error(err); store = demoStore(); toast("Keine Verbindung – Demo-Modus"); }
   store.subscribe(s => { S = s; render(); if(!me) askMe(); });
   // Um Mitternacht neu zeichnen
-  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } }, 60000); render._d = today();
+  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } else renderCats(); }, 60000); render._d = today();
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) render(); });
   if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
