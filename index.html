@@ -62,6 +62,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 main{max-width:640px;margin:0 auto;padding:16px}
 .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(120,60,10,.35)}
 .card h2{font-size:19px;margin:0 0 12px;font-weight:600}
+.kopf{margin:-18px!important}
+.kopf button{display:flex;align-items:center;gap:12px;width:100%;padding:18px;text-align:left;font-weight:600;border-radius:22px;min-height:76px}
+.kopf span{flex:1}
+.kopf small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:2px}
+.kopf i{flex:none;width:11px;height:11px;margin-right:6px;border:solid var(--orange);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.kopf [aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
+.auf{margin-top:18px}
+.auf+.btn{margin-top:18px}
 .task{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:16px;background:light-dark(#fff3e6,#2b2633);margin-bottom:10px;text-align:left;min-height:62px;transition:background .2s}
 .task .ic{font-size:28px;width:40px;text-align:center}
 .task .t{flex:1;font-weight:500}
@@ -162,25 +170,37 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
   <section id="v-heute">
     <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div><div id="spinBox"></div></div>
     <div class="card" id="siegerCard" hidden><div class="done" id="siegerTxt"></div></div>
+    <!-- Vier Bereiche zum Auf- und Zuklappen, am Anfang alle zu -->
     <div class="card" id="morgenCard">
-      <h2>☀️ Morgens</h2>
-      <p class="hint" id="zeitTxt" style="margin:-6px 0 12px"></p>
-      <div id="tasks"></div>
-      <div class="prog"><i id="progBar" style="width:0"></i></div>
-      <p class="hint" id="progTxt"></p>
+      <h2 class="kopf"><button data-auf="morgen" aria-expanded="false" aria-controls="morgenAuf"><span>☀️ Morgens<small id="progTxt"></small></span><i></i></button></h2>
+      <div id="morgenAuf" class="auf" hidden>
+        <p class="hint" id="zeitTxt" style="margin:0 0 12px"></p>
+        <div id="tasks"></div>
+        <div class="prog"><i id="progBar" style="width:0"></i></div>
+      </div>
       <button class="btn wide" id="fertig" data-task="" hidden>Morgendienst abschliessen</button>
     </div>
     <div class="card" id="abendCard">
-      <h2>🌙 Abends</h2>
-      <p class="hint" id="abendZeit" style="margin:-6px 0 12px"></p>
-      <div id="abendTasks"></div>
-      <div class="prog"><i id="abendBar" style="width:0"></i></div>
-      <p class="hint" id="abendTxt"></p>
+      <h2 class="kopf"><button data-auf="abend" aria-expanded="false" aria-controls="abendAuf"><span>🌙 Abends<small id="abendTxt"></small></span><i></i></button></h2>
+      <div id="abendAuf" class="auf" hidden>
+        <p class="hint" id="abendZeit" style="margin:0 0 12px"></p>
+        <div id="abendTasks"></div>
+        <div class="prog"><i id="abendBar" style="width:0"></i></div>
+      </div>
     </div>
-    <div class="card">
-      <h2>🗓️ Woche und Monat</h2>
-      <p class="hint" style="margin:-6px 0 12px">Das kann jeder machen, egal wer heute dran ist.</p>
-      <div id="extras"></div>
+    <div class="card" id="wocheCard">
+      <h2 class="kopf"><button data-auf="woche" aria-expanded="false" aria-controls="wocheAuf"><span>🧶 Woche<small id="wocheTxt"></small></span><i></i></button></h2>
+      <div id="wocheAuf" class="auf" hidden>
+        <p class="hint" style="margin:0 0 12px">Das kann jeder machen, egal wer heute dran ist.</p>
+        <div id="wocheTasks"></div>
+      </div>
+    </div>
+    <div class="card" id="monatsCard">
+      <h2 class="kopf"><button data-auf="monats" aria-expanded="false" aria-controls="monatsAuf"><span>🗓️ Monat<small id="monatsTxt"></small></span><i></i></button></h2>
+      <div id="monatsAuf" class="auf" hidden>
+        <p class="hint" style="margin:0 0 12px">Das kann jeder machen, egal wer heute dran ist.</p>
+        <div id="monatsTasks"></div>
+      </div>
     </div>
     <div class="card" id="jokerCard" hidden>
       <h2>Deine Joker</h2>
@@ -648,9 +668,13 @@ function renderGames(st){
 }
 
 function renderExtras(){
-  $("extras").innerHTML = EXTRAS.map(x => { const {id, bis} = zeitraum(x), d = S.extra?.[id], rest = diffDays(today(), bis);
-    const info = d ? `Erledigt von ${esc(d.by)} am ${dm(dkey(new Date(d.at)))}` : `${x.je==="woche" ? "1-mal pro Woche" : "1-mal pro Monat"} · ${x.p} Punkte · ${rest===0 ? "nur noch heute" : rest===1 ? "noch bis morgen" : `noch bis ${dm(bis)}`}`;
-    return `<button class="task ${d?"on":""}" data-extra="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}<small>${info}</small></span><span class="ck"></span></button>`; }).join("");
+  for(const [box, je] of [["woche","woche"],["monats","monat"]]){
+    const liste = EXTRAS.filter(x => x.je===je), n = liste.filter(x => S.extra?.[zeitraum(x).id]).length;
+    $(box+"Txt").textContent = n===liste.length ? "Alles erledigt!" : `${n} von ${liste.length} erledigt · noch bis ${dm(zeitraum({je}).bis)}`;
+    $(box+"Tasks").innerHTML = liste.map(x => { const {id, bis} = zeitraum(x), d = S.extra?.[id], rest = diffDays(today(), bis);
+      const info = d ? `Erledigt von ${esc(d.by)} am ${dm(dkey(new Date(d.at)))}` : `${x.je==="woche" ? "1-mal pro Woche" : "1-mal pro Monat"} · ${x.p} Punkte · ${rest===0 ? "nur noch heute" : rest===1 ? "noch bis morgen" : `noch bis ${dm(bis)}`}`;
+      return `<button class="task ${d?"on":""}" data-extra="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}<small>${info}</small></span><span class="ck"></span></button>`; }).join("");
+  }
 }
 
 function renderMonat(st){
@@ -715,7 +739,7 @@ function render(){
   $("abendZeit").hidden = !!ab.complete;
   $("abendZeit").textContent = offen ? `Alles erledigt: ${ABEND_PUNKTE} Punkte` : `Ab ${ABEND_AB/60}:00 Uhr · ${ABEND_PUNKTE} Punkte`;
   $("abendBar").style.width = (an/ABEND.length*100)+"%";
-  $("abendTxt").textContent = ab.complete ? `Erledigt von ${ab.by} um ${hm(ab.at)}. Gute Nacht, Simba und Boncuk!` : `${an} von ${ABEND.length} erledigt`;
+  $("abendTxt").textContent = ab.complete ? `Erledigt von ${ab.by} um ${hm(ab.at)}. Gute Nacht, Simba und Boncuk!` : !offen ? `Ab ${ABEND_AB/60}:00 Uhr` : `${an} von ${ABEND.length} erledigt`;
   // Ist der Morgen geschafft, steht am Abend der Abenddienst oben
   const [oben, unten] = dd.complete && offen ? ["abendCard","morgenCard"] : ["morgenCard","abendCard"];
   if($(oben).nextElementSibling !== $(unten)) $(unten).before($(oben));
@@ -790,6 +814,7 @@ document.addEventListener("click", async e => {
     ["heute","plan","vorrat","punkte","pinn"].forEach(v => $("v-"+v).hidden = v!==b.dataset.v); renderFeed(); window.scrollTo(0,0); return; }
   if(b.dataset.me){ me = b.dataset.me; ls.set("kd-me", me); closeSheet(); render(); toast(`Hallo ${me}!`); return; }
 
+  if(b.dataset.auf){ const zu = b.getAttribute("aria-expanded")==="true"; b.setAttribute("aria-expanded", !zu); $(b.dataset.auf+"Auf").hidden = zu; return; }
   if(b.dataset.task !== undefined){
     if(!me){ askMe(); return; }
     const frei = TASKS.find(x => x.k===b.dataset.task)?.frei;
