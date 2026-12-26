@@ -51,7 +51,7 @@ Danach Automation → `+` → Tageszeit → 08:00, täglich → Sofort ausführe
 Gemeint ist der Morgendienst. Der Abenddienst steht nicht in `plan/erledigt`.
 
 ## Aufgaben
-- **Morgens:** Nassfutter, Trockenfutter, Wasser, Katzenklo, Boncuks Augen anschauen und wenn nötig sauber machen.
+- **Morgens:** Nassfutter, Trockenfutter, Wasser, Katzenklo. Freiwillig: Boncuks Augen anschauen und wenn nötig sauber machen. Der Dienst zählt auch ohne diesen Haken.
 - **Abends (ab 15:00 Uhr):** Trockenfutter, Wasser, Katzenklo. Dran ist dieselbe Person wie am Morgen.
 - **Einmal pro Woche (Montag bis Sonntag):** Simba und Boncuk bürsten.
 - **Einmal pro Monat:** Katzenstreu wechseln und Katzentoilette reinigen; Krallen schneiden.
