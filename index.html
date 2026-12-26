@@ -168,6 +168,7 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
       <div id="tasks"></div>
       <div class="prog"><i id="progBar" style="width:0"></i></div>
       <p class="hint" id="progTxt"></p>
+      <button class="btn wide" id="fertig" data-task="" hidden>Morgendienst abschliessen</button>
     </div>
     <div class="card" id="abendCard">
       <h2>🌙 Abends</h2>
@@ -285,13 +286,15 @@ let FAMILY_CODE = "";
 const COLORS = {Caner:"#26304a", "Betül":"#d6457a", Mahir:"#1f8fd6"};
 const PALETTE = ["#26304a","#d6457a","#1f8fd6","#22b07d","#8a5cf6","#e8620c"];
 // Tägliche Aufgaben am Morgen. abend:true heisst: am Abend nochmals.
+// frei:true heisst: freiwillig, der Dienst zählt auch ohne diesen Haken.
 const TASKS = [
   {k:"nass",  ic:"🥫", t:"Nassfutter"},
   {k:"trocken",ic:"🥣", t:"Trockenfutter", abend:true},
   {k:"wasser",ic:"💧", t:"Frisches Wasser", abend:true},
   {k:"klo",   ic:"🧹", t:"Katzenklo sauber machen", abend:true},
-  {k:"augen", ic:"👀", t:"Boncuks Augen anschauen, wenn nötig sauber machen"}
+  {k:"augen", ic:"👀", t:"Boncuks Augen anschauen, wenn nötig sauber machen", frei:true}
 ];
+const PFLICHT = TASKS.filter(x => !x.frei);
 const ABEND = TASKS.filter(x => x.abend);
 const ABEND_AB = 15*60, ABEND_PUNKTE = 10;   // Abenddienst ab 15:00 Uhr (Schweizer Zeit)
 // Aufgaben pro Woche (Montag bis Sonntag) oder pro Monat. Sie kann jeder erledigen.
@@ -546,7 +549,7 @@ function stats(){
 
 const total = st => Object.values(st).reduce((a,p)=>a+p.points, 0);
 const goal = () => ({...GOAL, ...S.ziel});
-const taskCount = day => { const t = dayData(day).tasks||{}; return TASKS.filter(x=>t[x.k]).length; };
+const taskCount = day => { const t = dayData(day).tasks||{}; return PFLICHT.filter(x=>t[x.k]).length; };
 // Stand eines Monats ("JJJJ-MM"): beste Punktzahl und wer sie hat (mehrere bei Gleichstand)
 function monatsStand(st, m){
   const punkte = p => st[p].monat[m] || 0, max = Math.max(0, ...S.order.map(punkte));
@@ -597,7 +600,7 @@ function catSvg([f,d,c]){
 }
 function renderCats(){
   // Stimmung 0 bis 4. Nach dem Morgendienst sind sie satt, bis der Abenddienst beginnt.
-  const t = today(), dd = dayData(t), abends = !!dd.complete && abendOffen(), liste = abends ? ABEND : TASKS, d = abends ? dd.abend||{} : dd;
+  const t = today(), dd = dayData(t), abends = !!dd.complete && abendOffen(), liste = abends ? ABEND : PFLICHT, d = abends ? dd.abend||{} : dd;
   const z = liste.filter(x => d.tasks?.[x.k]).length;
   const n = d.complete ? 4 : !z ? 0 : z>=liste.length-1 ? 3 : z>=liste.length/2 ? 2 : 1, box = $("cats"), fell = S.fellTausch ? "1" : "0";
   // Nur bei Bedarf neu aufbauen, sonst springen die Animationen
@@ -699,12 +702,12 @@ function render(){
 
   // Aufgaben
   const dd = dayData(t), tk = dd.tasks || {};
-  $("tasks").innerHTML = TASKS.map(x => `<button class="task ${tk[x.k]?"on":""}" data-task="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}</span><span class="ck"></span></button>`).join("");
-  const n = TASKS.filter(x=>tk[x.k]).length;
-  $("progBar").style.width = (n/TASKS.length*100)+"%";
-  $("progTxt").textContent = n===TASKS.length ? "Alles erledigt!" : `${n} von ${TASKS.length} erledigt`;
-  // Vor der Augen-Aufgabe erledigte Tage bleiben erledigt
-  if(dd.complete){ $("progBar").style.width = "100%"; $("progTxt").textContent = "Alles erledigt!"; }
+  $("tasks").innerHTML = TASKS.map(x => `<button class="task ${tk[x.k]?"on":""}" data-task="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}${x.frei ? "<small>freiwillig</small>" : ""}</span><span class="ck"></span></button>`).join("");
+  const n = PFLICHT.filter(x=>tk[x.k]).length;
+  $("progBar").style.width = (n/PFLICHT.length*100)+"%";
+  $("progTxt").textContent = dd.complete ? "Alles erledigt!" : `${n} von ${PFLICHT.length} erledigt`;
+  // Alle nötigen Haken sind da, der Dienst ist aber noch offen: abgehakt, als die Augen noch Pflicht waren
+  $("fertig").hidden = !!dd.complete || n<PFLICHT.length;
   renderZeit();
   // Abends
   const ab = dd.abend || {}, at = ab.tasks || {}, offen = abendOffen(), an = ABEND.filter(x=>at[x.k]).length;
@@ -787,16 +790,21 @@ document.addEventListener("click", async e => {
     ["heute","plan","vorrat","punkte","pinn"].forEach(v => $("v-"+v).hidden = v!==b.dataset.v); renderFeed(); window.scrollTo(0,0); return; }
   if(b.dataset.me){ me = b.dataset.me; ls.set("kd-me", me); closeSheet(); render(); toast(`Hallo ${me}!`); return; }
 
-  if(b.dataset.task){
+  if(b.dataset.task !== undefined){
     if(!me){ askMe(); return; }
-    const t = today(), k = fkey(t), dd = dayData(t), on = !(dd.tasks||{})[b.dataset.task];
-    const tasks = {...(dd.tasks||{}), [b.dataset.task]: on};
-    const all = TASKS.every(x=>tasks[x.k]);
-    const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on}, jetzt = new Date(), basis = stufe(t, jetzt).punkte;
+    const frei = TASKS.find(x => x.k===b.dataset.task)?.frei;
+    // Freiwilliges ändert weder Uhrzeit noch Punkte
+    if(frei){ await save({[`tage.${fkey(today())}.tasks.${b.dataset.task}`]: !dayData(today()).tasks?.[b.dataset.task]}); return; }
+    // Der Knopf "Morgendienst abschliessen" hat keine Aufgabe und ändert keinen Haken
+    const t = today(), k = fkey(t), dd = dayData(t), x = b.dataset.task, on = !!x && !dd.tasks?.[x];
+    const tasks = x ? {...dd.tasks, [x]: on} : dd.tasks||{};
+    const all = PFLICHT.every(x=>tasks[x.k]);
+    if(!x && (!all || dd.complete)) return;
+    const ch = x ? {[`tage.${k}.tasks.${x}`]: on} : {}, jetzt = new Date(), basis = stufe(t, jetzt).punkte;
     if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.soll`] = personFor(t); ch[`tage.${k}.at`] = jetzt.toISOString(); ch[`tage.${k}.basis`] = basis; }
     if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.soll`] = DEL; ch[`tage.${k}.at`] = DEL; ch[`tage.${k}.basis`] = DEL; }
     // Für das Abzeichen: womit wurde angefangen?
-    if(on && !taskCount(t)) ch[`tage.${k}.first`] = b.dataset.task;
+    if(on && !taskCount(t)) ch[`tage.${k}.first`] = x;
     // Für den Kurzbefehl: eJJJJMMTT = wer es gemacht hat, Feld fehlt solange offen
     const e = all && !dd.complete ? me : !all && dd.complete ? DEL : null;
     if(!await save(ch, e && {["e"+k.slice(1)]: e})) return;
