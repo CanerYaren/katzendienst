@@ -136,7 +136,7 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
 .field span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .field input,.field select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .demo{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:10px 16px;border-radius:14px;opacity:0;transition:.25s;z-index:20;font-size:15px;max-width:90vw;text-align:center}
+.toast{position:fixed;pointer-events:none;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:10px 16px;border-radius:14px;opacity:0;transition:.25s;z-index:20;font-size:15px;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 [hidden]{display:none!important}
@@ -161,6 +161,7 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
     <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div><div id="spinBox"></div></div>
     <div class="card">
       <h2 id="taskTitle">Heute zu tun</h2>
+      <p class="hint" id="zeitTxt" style="margin:-6px 0 12px"></p>
       <div id="tasks"></div>
       <div class="prog"><i id="progBar" style="width:0"></i></div>
       <p class="hint" id="progTxt"></p>
@@ -212,7 +213,8 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
     <div class="card lb">
       <h2>Rangliste</h2>
       <div id="board"></div>
-      <p class="hint">10 Punkte pro erledigtem Dienst · 5 Extra-Punkte, wenn du für jemanden einspringst · nach dem Dienst einmal am Glücksrad drehen.</p>
+      <p class="hint">Dienst erledigt bis 07:30 Uhr: 15 Punkte · bis 09:00 Uhr: 12 Punkte · später: 10 Punkte. Am Wochenende und in den Ferien zwei Stunden später (09:30 und 11:00 Uhr).</p>
+      <p class="hint">5 Extra-Punkte, wenn du für jemanden einspringst · nach dem Dienst einmal am Glücksrad drehen.</p>
     </div>
   </section>
 
@@ -363,6 +365,9 @@ const POST = [
    [2,"Bitte nicht stören. Wir schnurren gerade."]]
 ];
 
+// Punkte nach Uhrzeit: [bis Minute des Tages, Punkte]. An freien Tagen gilt alles zwei Stunden später.
+const ZEITEN = [[450,15], [540,12]], SPAET = 10, FREI_PLUS = 120;
+
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -445,6 +450,15 @@ function sayingFor(day, name){ return SAYINGS[hash(day + name) % SAYINGS.length]
 function dayData(day){ return S.tage?.[fkey(day)] || {}; }
 function isDone(day){ const t = dayData(day).tasks||{}; return TASKS.every(x=>t[x.k]); }
 
+const inFerien = day => !!S.ferien && day >= S.ferien.von && day <= S.ferien.bis;
+const istFrei = day => [0,6].includes(parse(day).getDay()) || inFerien(day);
+const minZuerich = d => { const [h,m] = d.toLocaleTimeString("en-GB",{timeZone:"Europe/Zurich",hour:"2-digit",minute:"2-digit"}).split(":"); return h*60 + +m; };
+// Welche Stufe gilt gerade? bis = letzte Minute dieser Stufe, fehlt bei der letzten
+function stufe(day, jetzt = new Date()){
+  const m = minZuerich(jetzt), plus = istFrei(day) ? FREI_PLUS : 0, z = ZEITEN.find(([bis]) => m <= bis+plus);
+  return z ? {punkte:z[1], bis:z[0]+plus} : {punkte:SPAET};
+}
+
 function stats(){
   const neu = n => ({points:0, done:0, helped:0, early:0, best:0, cur:0, reports: S.reports?.[n]||0,
     tausch:0, doppelt:0, played:0, jackpot:0, kloFirst:0, dawn:0, owl:0, xmas:0, weekend:0});
@@ -456,7 +470,8 @@ function stats(){
     if(!d.by || !d.complete) continue;
     const day = `${k.slice(1,5)}-${k.slice(5,7)}-${k.slice(7,9)}`;
     const p = out[d.by] ??= neu(d.by);
-    let pts = 10; p.done++;
+    // "basis" wird beim Abhaken gespeichert. Ältere Tage haben das Feld nicht und behalten ihre 10 Punkte.
+    let pts = d.basis || SPAET; p.done++;
     if(personFor(day) !== d.by){ p.helped++; pts += 5; }
     if(d.double?.by === d.by){ pts *= 2; p.doppelt--; p.played++; }
     p.points += pts;
@@ -536,6 +551,12 @@ function renderCats(){
   if($("post")._h !== html){ $("post")._h = html; $("post").innerHTML = html; }
 }
 
+function renderZeit(){
+  const t = today(), {punkte, bis} = stufe(t);
+  $("zeitTxt").hidden = !!dayData(t).complete;
+  $("zeitTxt").textContent = bis ? `⏰ Bis ${pad(bis/60|0)}:${pad(bis%60)} Uhr erledigt: ${punkte} Punkte` : `⏰ Jetzt noch ${punkte} Punkte`;
+}
+
 function renderGames(st){
   const t = today(), dd = dayData(t), my = st[me];
   // Glücksrad: einmal pro Tag, für die Person, die den Dienst gemacht hat
@@ -602,6 +623,7 @@ function render(){
   const n = TASKS.filter(x=>tk[x.k]).length;
   $("progBar").style.width = (n/TASKS.length*100)+"%";
   $("progTxt").textContent = n===TASKS.length ? "Alles erledigt!" : `${n} von ${TASKS.length} erledigt`;
+  renderZeit();
   $("doneCard").hidden = !dd.complete;
   if(dd.complete){
     const time = hm(dd.at);
@@ -676,15 +698,15 @@ document.addEventListener("click", async e => {
     const t = today(), k = fkey(t), dd = dayData(t), on = !(dd.tasks||{})[b.dataset.task];
     const tasks = {...(dd.tasks||{}), [b.dataset.task]: on};
     const all = TASKS.every(x=>tasks[x.k]);
-    const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on};
-    if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.at`] = new Date().toISOString(); }
-    if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.at`] = DEL; }
+    const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on}, jetzt = new Date(), basis = stufe(t, jetzt).punkte;
+    if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.at`] = jetzt.toISOString(); ch[`tage.${k}.basis`] = basis; }
+    if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.at`] = DEL; ch[`tage.${k}.basis`] = DEL; }
     // Für das Abzeichen: womit wurde angefangen?
     if(on && !taskCount(t)) ch[`tage.${k}.first`] = b.dataset.task;
     // Für den Kurzbefehl: eJJJJMMTT = wer es gemacht hat, Feld fehlt solange offen
     const e = all && !dd.complete ? me : !all && dd.complete ? DEL : null;
     if(!await save(ch, e && {["e"+k.slice(1)]: e})) return;
-    if(all && !dd.complete){ celebrate(); toast(personFor(t)===me ? "+10 Punkte! Super gemacht 🎉" : "+15 Punkte! Danke fürs Einspringen 🦸"); }
+    if(all && !dd.complete){ celebrate(); toast(personFor(t)===me ? `+${basis} Punkte! Super gemacht 🎉` : `+${basis+5} Punkte! Danke fürs Einspringen 🦸`); }
     return;
   }
   if(b.dataset.close !== undefined){ closeSheet(); return; }
@@ -760,6 +782,21 @@ document.addEventListener("click", async e => {
   }
   if(b.dataset.bought){ await save({[`stock.${b.dataset.bought}`]: {level:"voll", by:me||"?", at:new Date().toISOString()}}); toast("Prima, wieder aufgefüllt!"); return; }
   if(b.id==="setupBtn"){ setup(); return; }
+  if(b.id==="editFerien"){
+    openSheet(`<h3>Ferien</h3><p class="hint" style="margin:-4px 0 12px">In den Ferien habt ihr morgens zwei Stunden länger Zeit für die vollen Punkte.</p>
+      <label class="field"><span>Erster Ferientag</span><input id="fVon" type="date" value="${esc(S.ferien?.von)}"></label>
+      <label class="field"><span>Letzter Ferientag</span><input id="fBis" type="date" value="${esc(S.ferien?.bis)}"></label>
+      <button class="btn" id="saveFerien" style="width:100%">Speichern</button>
+      ${S.ferien ? `<button class="btn alt wide" id="delFerien">Ferien löschen</button>` : ""}`);
+    return;
+  }
+  if(b.id==="saveFerien"){
+    const von = $("fVon").value, bis = $("fBis").value;
+    if(!von || !bis || bis < von){ toast("Bitte ersten und letzten Ferientag wählen"); return; }
+    if(await save({ferien: {von, bis}})){ closeSheet(); toast(`Ferien vom ${dm(von)} bis ${dm(bis)} gespeichert`); }
+    return;
+  }
+  if(b.id==="delFerien"){ if(await save({ferien: DEL})){ closeSheet(); toast("Ferien gelöscht"); } return; }
   if(b.id==="saveSetup"){
     const names = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
     if(names.length<1){ toast("Mindestens ein Name"); return; }
@@ -775,6 +812,7 @@ function setup(){
     <label class="field"><span>Wer ist heute dran?</span><select id="fToday">${S.order.map(p=>`<option ${p===personFor(today())?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
     <p class="hint" style="margin-bottom:12px">Getauschte Tage bleiben erhalten.</p>
     <button class="btn" id="saveSetup" style="width:100%">Speichern</button>
+    <button class="btn alt wide" id="editFerien">Ferien eintragen${S.ferien && S.ferien.bis >= today() ? ` (${dm(S.ferien.von)} bis ${dm(S.ferien.bis)})` : ""}</button>
     <button class="btn alt wide" id="swapFur">Fellfarben von Simba und Minos tauschen</button>`);
   $("fNames").addEventListener("input", () => { const n = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
     $("fToday").innerHTML = n.map(p=>`<option>${esc(p)}</option>`).join(""); });
@@ -846,7 +884,7 @@ function askCode(){
   catch(err){ console.error(err); store = demoStore(); toast("Keine Verbindung – Demo-Modus"); }
   store.subscribe(s => { S = s; render(); if(!me) askMe(); });
   // Um Mitternacht neu zeichnen
-  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } else renderCats(); }, 60000); render._d = today();
+  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } else { renderCats(); renderZeit(); } }, 60000); render._d = today();
   document.addEventListener("visibilitychange", () => { if(!document.hidden) render(); });
   if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
