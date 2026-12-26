@@ -1,6 +1,6 @@
 # Katzendienst 🐱
 
-Familien-App für den Katzendienst von Caner, Betül und Mahir – für Simba und Minos. Gebaut mit Claude (KI).
+Familien-App für den Katzendienst von Caner, Betül und Mahir – für Simba und Boncuk. Gebaut mit Claude (KI).
 
 ## 1. Online stellen
 Im Terminal `cd ~/Katzendienst && claude`, dann: „Lies CLAUDE-CODE-AUFTRAG.md und führe den Auftrag aus.“
@@ -48,19 +48,33 @@ Kurzbefehle → `+` → Name „Katzendienst erledigt?“:
 `<FAMILIEN-CODE>` nur auf dem iPhone durch den echten Code ersetzen, nie hier im Repo.
 Danach Automation → `+` → Tageszeit → 08:00, täglich → Sofort ausführen → „Katzendienst erledigt?“.
 
+Gemeint ist der Morgendienst. Der Abenddienst steht nicht in `plan/erledigt`.
+
+## Aufgaben
+- **Morgens:** Nassfutter, Trockenfutter, Wasser, Katzenklo, Boncuks Augen anschauen und wenn nötig sauber machen.
+- **Abends (ab 15:00 Uhr):** Trockenfutter, Wasser, Katzenklo. Dran ist dieselbe Person wie am Morgen.
+- **Einmal pro Woche (Montag bis Sonntag):** Simba und Boncuk bürsten.
+- **Einmal pro Monat:** Katzenstreu wechseln und Katzentoilette reinigen; Krallen schneiden.
+- Wochen- und Monatsaufgaben kann jeder erledigen. Punkte bekommt, wer zuerst abhakt.
+
 ## Spielregeln
-- **Punkte nach Uhrzeit:** Dienst erledigt bis 07:30 = 15 Punkte, bis 09:00 = 12, später = 10. Samstag, Sonntag und in den Ferien zwei Stunden später (09:30 und 11:00). Es zählt die Schweizer Uhrzeit beim letzten Haken.
+- **Punkte nach Uhrzeit:** Morgendienst erledigt bis 07:30 = 15 Punkte, bis 09:00 = 12, später = 10. Samstag, Sonntag und in den Ferien zwei Stunden später (09:30 und 11:00). Es zählt die Schweizer Uhrzeit beim letzten Haken.
+- **Weitere Punkte:** Abenddienst 10, Bürsten 10, Krallen schneiden 15, Katzenstreu und Katzentoilette 20.
+- **Monatssieger:** Wer im Monat am meisten Punkte für erledigte Aufgaben hat, bekommt 5 Franken. Glücksrad und Doppelt-Joker zählen dafür nicht. Bei Gleichstand wird geteilt. Die App zeigt nur den Sieger an.
 - **Einspringen:** 5 Extrapunkte dazu.
 - **Ferien:** eintragen unter Plan → Einstellungen → „Ferien eintragen“.
 - **Glücksrad:** einmal pro Tag, für die Person, die den Dienst gemacht hat. 12 gleich grosse Felder: 10 mit Punkten (+2 bis +10), 2 mit Joker.
 - **Tausch-Joker:** gibt den heutigen Dienst ab, dafür übernimmt man den nächsten der anderen Person.
-- **Doppelt-Joker:** verdoppelt die Dienst-Punkte des Tages (nicht die vom Glücksrad).
+- **Doppelt-Joker:** verdoppelt die Punkte des Morgendienstes (nicht die vom Glücksrad).
 - **Familienziel:** alle Punkte zusammen. Ziel und Belohnung sind unter „Punkte“ änderbar.
 - **Geheime Abzeichen:** werden erst sichtbar, wenn jemand sie verdient hat.
 
 ## Daten in Firestore
 - `familien/<Code>`: neu dazu `tage.dJJJJMMTT.spin`, `.double`, `.swap`, `.first`, ausserdem `pinn` (Nachrichten, höchstens 50), `ziel` und `fellTausch`. Punkte und Joker berechnet die App daraus.
 - `tage.dJJJJMMTT.basis`: Punkte nach Uhrzeit (15, 12 oder 10), beim Abhaken gespeichert. Tage ohne dieses Feld zählen 10, so bleiben alte Punkte gleich.
+- `tage.dJJJJMMTT.abend`: Abenddienst mit `tasks`, `complete`, `by`, `soll`, `at`, `basis`. Alles direkt unter dem Tag gehört zum Morgendienst.
+- `soll` (Morgen und Abend): wer beim Abhaken laut Plan dran war. Fehlt es, gilt der Plan.
+- `extra`: `wJJJJMMTT_…` (Montag der Woche) und `mJJJJMM_…` mit `by`, `at`, `punkte`.
 - `ferien`: `{von, bis}` als `JJJJ-MM-TT`, beide Tage eingeschlossen.
 - `familien/<Code>/plan/tage`: unverändert (`d…` Name, `s…` Spruch).
 - `familien/<Code>/plan/erledigt`: `eJJJJMMTT` = wer den Dienst gemacht hat. Das Feld fehlt, solange er offen ist.

@@ -15,7 +15,7 @@
 <style>
 /* VOICE: warm, verspielt, ermutigend – für Kinder und Papa
    IDEA: ein Futternapf-Anhänger am Kühlschrank, der jeden Morgen sagt, wer dran ist
-   PICTURE: Simba und Minos sitzen oben im orangen Band und warten auf ihr Frühstück
+   PICTURE: Simba und Boncuk sitzen oben im orangen Band und warten auf ihr Frühstück
    COLOUR and TYPE: Mandarine-Orange dominiert, Nachtblau als Stütze, Minzgrün für "erledigt"; Fredoka rund und freundlich
    LAYOUT: oben Band mit Katzen und Name, darunter Karten, unten Tab-Leiste wie eine echte App */
 :root{color-scheme:light dark;
@@ -66,6 +66,8 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .task .ic{font-size:28px;width:40px;text-align:center}
 .task .t{flex:1;font-weight:500}
 .task .ck{width:32px;height:32px;border-radius:50%;border:3px solid var(--orange2);display:grid;place-items:center;flex:none}
+.task .t small{display:inline-block;width:100%;font-weight:400;font-size:14px;color:var(--mute)}
+.task.zu{opacity:.55}
 .task.on{background:var(--mintbg)}
 .task.on .ck{background:var(--mint);border-color:var(--mint)}
 .task.on .ck::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
@@ -159,12 +161,25 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
   <!-- HEUTE -->
   <section id="v-heute">
     <div class="card" id="doneCard" hidden><div class="done" id="doneTxt"></div><div id="spinBox"></div></div>
-    <div class="card">
-      <h2 id="taskTitle">Heute zu tun</h2>
+    <div class="card" id="siegerCard" hidden><div class="done" id="siegerTxt"></div></div>
+    <div class="card" id="morgenCard">
+      <h2>☀️ Morgens</h2>
       <p class="hint" id="zeitTxt" style="margin:-6px 0 12px"></p>
       <div id="tasks"></div>
       <div class="prog"><i id="progBar" style="width:0"></i></div>
       <p class="hint" id="progTxt"></p>
+    </div>
+    <div class="card" id="abendCard">
+      <h2>🌙 Abends</h2>
+      <p class="hint" id="abendZeit" style="margin:-6px 0 12px"></p>
+      <div id="abendTasks"></div>
+      <div class="prog"><i id="abendBar" style="width:0"></i></div>
+      <p class="hint" id="abendTxt"></p>
+    </div>
+    <div class="card">
+      <h2>🗓️ Woche und Monat</h2>
+      <p class="hint" style="margin:-6px 0 12px">Das kann jeder machen, egal wer heute dran ist.</p>
+      <div id="extras"></div>
     </div>
     <div class="card" id="jokerCard" hidden>
       <h2>Deine Joker</h2>
@@ -210,11 +225,16 @@ nav button em{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;heig
       <h2>Unser Familienziel</h2>
       <div id="goal"></div>
     </div>
+    <div class="card">
+      <h2>Monatssieger</h2>
+      <div id="monat"></div>
+    </div>
     <div class="card lb">
       <h2>Rangliste</h2>
       <div id="board"></div>
-      <p class="hint">Dienst erledigt bis 07:30 Uhr: 15 Punkte · bis 09:00 Uhr: 12 Punkte · später: 10 Punkte. Am Wochenende und in den Ferien zwei Stunden später (09:30 und 11:00 Uhr).</p>
-      <p class="hint">5 Extra-Punkte, wenn du für jemanden einspringst · nach dem Dienst einmal am Glücksrad drehen.</p>
+      <p class="hint">Morgendienst bis 07:30 Uhr: 15 Punkte · bis 09:00 Uhr: 12 Punkte · später: 10 Punkte. Am Wochenende und in den Ferien zwei Stunden später (09:30 und 11:00 Uhr).</p>
+      <p class="hint" id="regeln"></p>
+      <p class="hint">5 Extra-Punkte, wenn du für jemanden einspringst · nach dem Morgendienst einmal am Glücksrad drehen.</p>
     </div>
   </section>
 
@@ -264,12 +284,23 @@ let FAMILY_CODE = "";
 
 const COLORS = {Caner:"#26304a", "Betül":"#d6457a", Mahir:"#1f8fd6"};
 const PALETTE = ["#26304a","#d6457a","#1f8fd6","#22b07d","#8a5cf6","#e8620c"];
+// Tägliche Aufgaben am Morgen. abend:true heisst: am Abend nochmals.
 const TASKS = [
   {k:"nass",  ic:"🥫", t:"Nassfutter"},
-  {k:"trocken",ic:"🥣", t:"Trockenfutter"},
-  {k:"wasser",ic:"💧", t:"Frisches Wasser"},
-  {k:"klo",   ic:"🧹", t:"Katzenklo sauber machen"}
+  {k:"trocken",ic:"🥣", t:"Trockenfutter", abend:true},
+  {k:"wasser",ic:"💧", t:"Frisches Wasser", abend:true},
+  {k:"klo",   ic:"🧹", t:"Katzenklo sauber machen", abend:true},
+  {k:"augen", ic:"👀", t:"Boncuks Augen anschauen, wenn nötig sauber machen"}
 ];
+const ABEND = TASKS.filter(x => x.abend);
+const ABEND_AB = 15*60, ABEND_PUNKTE = 10;   // Abenddienst ab 15:00 Uhr (Schweizer Zeit)
+// Aufgaben pro Woche (Montag bis Sonntag) oder pro Monat. Sie kann jeder erledigen.
+const EXTRAS = [
+  {k:"buersten", je:"woche", ic:"🐈", t:"Simba und Boncuk bürsten", p:10},
+  {k:"streu",    je:"monat", ic:"🪣", t:"Katzenstreu wechseln und Katzentoilette reinigen", p:20},
+  {k:"krallen",  je:"monat", ic:"✂️", t:"Krallen schneiden", p:15}
+];
+const PREIS = "5 Franken";                   // für den Monatssieger
 const STOCK = [
   {k:"trocken", ic:"🥣", t:"Trockenfutter"},
   {k:"nass",    ic:"🥫", t:"Nassfutter"},
@@ -277,8 +308,8 @@ const STOCK = [
 ];
 const LEVELS = ["voll","knapp","leer"];
 const SAYINGS = [
-  "Simba und Minos sitzen schon vor dem Napf – du bist ihr Held!",
-  "Minos sagt: Miau. Das heißt übersetzt: Danke, {name}!",
+  "Simba und Boncuk sitzen schon vor dem Napf – du bist ihr Held!",
+  "Boncuk sagt: Miau. Das heißt übersetzt: Danke, {name}!",
   "Ein sauberes Klo ist für Katzen wie ein frisch gemachtes Bett.",
   "Wusstest du? Katzen schlafen bis zu 16 Stunden am Tag. Frühstück ist also wichtig!",
   "Simba hat dich heute zum Lieblingsmenschen gewählt.",
@@ -286,16 +317,16 @@ const SAYINGS = [
   "Profis füllen zuerst das Wasser auf. Du bist ein Profi, {name}.",
   "Heute gibt's Bonus-Schnurren für pünktliche Bedienung.",
   "Katzen merken sich, wer sie füttert. Du sammelst gerade Freundschaftspunkte.",
-  "Minos hat gehört, dass du der schnellste Napf-Füller im Haus bist.",
+  "Boncuk hat gehört, dass du der schnellste Napf-Füller im Haus bist.",
   "Wusstest du? Katzen trinken lieber frisches, bewegtes Wasser.",
   "Simba würde dir einen High-Five geben, wenn er Daumen hätte.",
   "Jeder Haken bringt dich näher an die Spitze der Rangliste!",
   "Kleine Aufgabe, große Wirkung: zwei zufriedene Bäuche.",
   "Heute ist ein guter Tag für eine Serie. Schaffst du sie?",
   "Wusstest du? Eine Katze hat 32 Muskeln in jedem Ohr. Sie hört dich schon kommen!",
-  "Teamwork: Du machst den Dienst, Simba und Minos machen das Schnurren.",
+  "Teamwork: Du machst den Dienst, Simba und Boncuk machen das Schnurren.",
   "Erst Katzen, dann Kakao. So läuft das bei Champions.",
-  "Minos hat einen Plan: dir nachher um die Beine zu streichen.",
+  "Boncuk hat einen Plan: dir nachher um die Beine zu streichen.",
   "Wusstest du? Katzen schnurren auch, um sich selbst zu beruhigen.",
   "Du bist heute der Chef-Koch im Katzenrestaurant, {name}!",
   "Ein Dienst am Morgen vertreibt Kummer und Sorgen.",
@@ -304,7 +335,7 @@ const SAYINGS = [
   "Los geht's, {name} – die Kunden warten schon!",
   "Sauberes Klo, volle Näpfe, stolze Familie.",
   "Jeder Tag, an dem du dabei bist, zählt für deine Serie.",
-  "Minos meint, dein Timing heute ist purrr-fekt."
+  "Boncuk meint, dein Timing heute ist purrr-fekt."
 ];
 const BADGES = [
   {k:"first", t:"Erster Dienst", test:s=>s.done>=1},
@@ -320,8 +351,8 @@ const BADGES = [
 // Geheime Abzeichen: Name und Grund sieht man erst, wenn man sie hat
 const SECRETS = [
   {k:"klo",    t:"🚽 Klo-Held", why:"3-mal zuerst das Katzenklo gemacht", test:s=>s.kloFirst>=3},
-  {k:"voegel", t:"🐦 Vor den Vögeln", why:"Dienst vor 06:30 Uhr erledigt", test:s=>s.dawn>=1},
-  {k:"eule",   t:"🦉 Nachteule", why:"Dienst erst nach 20 Uhr erledigt", test:s=>s.owl>=1},
+  {k:"voegel", t:"🐦 Vor den Vögeln", why:"Morgendienst vor 06:30 Uhr erledigt", test:s=>s.dawn>=1},
+  {k:"eule",   t:"🦉 Nachteule", why:"Morgendienst erst nach 20 Uhr erledigt", test:s=>s.owl>=1},
   {k:"glueck", t:"🍀 Glückspilz", why:"10 Punkte am Glücksrad gewonnen", test:s=>s.jackpot>=1},
   {k:"joker",  t:"🃏 Joker-Profi", why:"3 Joker gespielt", test:s=>s.played>=3},
   {k:"retter", t:"🦸 Retter in der Not", why:"3-mal eingesprungen", test:s=>s.helped>=3},
@@ -341,20 +372,20 @@ const GOAL = {punkte:500, text:"Familien-Ausflug", ab:0, n:0};
 const FUR = [["#c98238","#94561d","#e9b878"], ["#e2b475","#b98545","#f8e6c6"]];
 const CATS = [
   {n:"Simba", happyAt:2, mood:["hungrig","neugierig","zufrieden","glücklich","schnurrt"]},
-  {n:"Minos", happyAt:4, mood:["beleidigt","skeptisch","wachsam","fast versöhnt","schnurrt"]}
+  {n:"Boncuk", happyAt:4, mood:["beleidigt","skeptisch","wachsam","fast versöhnt","schnurrt"]}
 ];
-// Post der Katzen, je nach Anzahl erledigter Aufgaben. Wer: 0 Simba, 1 Minos, 2 beide
+// Post der Katzen, je nach Anzahl erledigter Aufgaben. Wer: 0 Simba, 1 Boncuk, 2 beide
 const POST = [
   [[1,"Es ist {zeit} Uhr. Mein Napf ist leer. Ich merke mir das."],
    [1,"Wir liegen auf dem pinken Teppich und warten. Lange schon."],
-   [0,"{name}? {name}! Ich habe deinen Namen geübt. Jetzt Frühstück?"],
+   [0,"{name}? {name}! Ich habe deinen Namen geübt. Gibt es jetzt {mahl}?"],
    [0,"Ich habe in den Napf geschaut. Und nochmals. Immer noch leer."],
    [1,"Ich bin nicht sauer. Nur sehr, sehr enttäuscht. Es ist {zeit} Uhr."]],
   [[0,"Oh, es passiert etwas! Weiter so, {name}."],
    [1,"Ein Anfang. Mehr sage ich dazu nicht."],
-   [0,"Ich habe etwas gehört! Minos, wach auf!"]],
+   [0,"Ich habe etwas gehört! Boncuk, wach auf!"]],
   [[1,"Halb fertig. Ich schaue dir ganz genau zu."],
-   [0,"Ich schnurre schon mal. Minos wartet noch ab."],
+   [0,"Ich schnurre schon mal. Boncuk wartet noch ab."],
    [1,"Simba ist leicht zu beeindrucken. Ich nicht."]],
   [[0,"Nur noch eine Sache, dann gibt es Schnurren!"],
    [1,"Fast. Ich überlege, ob ich dir verzeihe."],
@@ -378,6 +409,7 @@ const addDays = (d,n) => {const x=new Date(d); x.setDate(x.getDate()+n); return 
 const parse = s => {const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d);};
 const diffDays = (a,b) => Math.round((Date.UTC(...ymd(b)) - Date.UTC(...ymd(a)))/864e5);
 const ymd = s => {const [y,m,d]=s.split("-").map(Number); return [y,m-1,d];};
+const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 const colorOf = (n,i) => COLORS[n] || PALETTE[i % PALETTE.length];
 const today = () => dkey(new Date());
@@ -448,7 +480,16 @@ function personFor(day){
 }
 function sayingFor(day, name){ return SAYINGS[hash(day + name) % SAYINGS.length].replaceAll("{name}", name); }
 function dayData(day){ return S.tage?.[fkey(day)] || {}; }
-function isDone(day){ const t = dayData(day).tasks||{}; return TASKS.every(x=>t[x.k]); }
+// Wer beim Abhaken laut Plan dran war. So ändert späteres Tauschen keine verdienten Punkte.
+const sollFor = (d, day) => d.soll || personFor(day);
+const abendOffen = () => minZuerich(new Date()) >= ABEND_AB;
+
+// Zeitraum einer Wochen- oder Monatsaufgabe: Feldname in "extra" und letzter Tag
+function zeitraum(x){
+  const d = new Date();
+  if(x.je==="woche"){ const mo = addDays(d, -((d.getDay()+6)%7)); return {id:`w${dkey(mo).replaceAll("-","")}_${x.k}`, bis:dkey(addDays(mo,6))}; }
+  return {id:`m${dkey(d).slice(0,7).replace("-","")}_${x.k}`, bis:dkey(new Date(d.getFullYear(), d.getMonth()+1, 0))};
+}
 
 const inFerien = day => !!S.ferien && day >= S.ferien.von && day <= S.ferien.bis;
 const istFrei = day => [0,6].includes(parse(day).getDay()) || inFerien(day);
@@ -461,20 +502,25 @@ function stufe(day, jetzt = new Date()){
 
 function stats(){
   const neu = n => ({points:0, done:0, helped:0, early:0, best:0, cur:0, reports: S.reports?.[n]||0,
-    tausch:0, doppelt:0, played:0, jackpot:0, kloFirst:0, dawn:0, owl:0, xmas:0, weekend:0});
+    tausch:0, doppelt:0, played:0, jackpot:0, kloFirst:0, dawn:0, owl:0, xmas:0, weekend:0,
+    abende:0, extras:0, monat:{}});
+  // Für den Monatssieger zählt nur, was jemand gemacht hat: kein Glücksrad, kein Doppelt-Joker
+  const getan = (p, day, n) => { p.points += n; const m = day.slice(0,7); p.monat[m] = (p.monat[m]||0) + n; };
   const out = {}; S.order.forEach(n => out[n] = neu(n));
   const keys = Object.keys(S.tage||{}).sort();
   for(const k of keys){
     const d = S.tage[k];
     if(d.swap){ const w = out[d.swap.by] ??= neu(d.swap.by); w.tausch--; w.played++; }
+    const day = `${k.slice(1,5)}-${k.slice(5,7)}-${k.slice(7,9)}`, a = d.abend;
+    if(a?.complete && a.by){ const w = out[a.by] ??= neu(a.by), hilft = sollFor(a, day) !== a.by;
+      w.abende++; if(hilft) w.helped++; getan(w, day, a.basis + (hilft ? 5 : 0)); }
     if(!d.by || !d.complete) continue;
-    const day = `${k.slice(1,5)}-${k.slice(5,7)}-${k.slice(7,9)}`;
     const p = out[d.by] ??= neu(d.by);
     // "basis" wird beim Abhaken gespeichert. Ältere Tage haben das Feld nicht und behalten ihre 10 Punkte.
     let pts = d.basis || SPAET; p.done++;
-    if(personFor(day) !== d.by){ p.helped++; pts += 5; }
-    if(d.double?.by === d.by){ pts *= 2; p.doppelt--; p.played++; }
-    p.points += pts;
+    if(sollFor(d, day) !== d.by){ p.helped++; pts += 5; }
+    getan(p, day, pts);
+    if(d.double?.by === d.by){ p.points += pts; p.doppelt--; p.played++; }
     // Gewinn und Joker zählen nur, solange der Dienst erledigt ist
     if(d.spin){ const w = out[d.spin.by] ??= neu(d.spin.by), z = d.spin.preis;
       w.points += PRIZES[z]?.p || 0; if(z==="tausch"||z==="doppelt") w[z]++; if(z==="p10") w.jackpot++; }
@@ -484,12 +530,12 @@ function stats(){
     if(["12-24","12-25","12-26"].includes(day.slice(5))) p.xmas++;
     if([0,6].includes(parse(day).getDay())) p.weekend++;
   }
+  for(const x of Object.values(S.extra||{})){ const p = out[x.by] ??= neu(x.by); p.extras++; getan(p, dkey(new Date(x.at)), x.punkte); }
   // Serien: aufeinanderfolgende eigene Dienste (bis heute)
   for(const n of S.order){
     let cur=0, best=0; const start = addDays(new Date(), -120);
     for(let i=0;i<=120;i++){
-      const day = dkey(addDays(start,i)); if(personFor(day)!==n) continue;
-      const d = dayData(day);
+      const day = dkey(addDays(start,i)); const d = dayData(day); if(sollFor(d, day)!==n) continue;
       if(d.complete && d.by===n){ cur++; best=Math.max(best,cur); }
       else if(day !== today()) cur = 0;
     }
@@ -501,6 +547,14 @@ function stats(){
 const total = st => Object.values(st).reduce((a,p)=>a+p.points, 0);
 const goal = () => ({...GOAL, ...S.ziel});
 const taskCount = day => { const t = dayData(day).tasks||{}; return TASKS.filter(x=>t[x.k]).length; };
+// Stand eines Monats ("JJJJ-MM"): beste Punktzahl und wer sie hat (mehrere bei Gleichstand)
+function monatsStand(st, m){
+  const punkte = p => st[p].monat[m] || 0, max = Math.max(0, ...S.order.map(punkte));
+  return {punkte, max, sieger: max ? S.order.filter(p => punkte(p)===max) : []};
+}
+const vormonat = () => { const d = new Date(); return dkey(new Date(d.getFullYear(), d.getMonth()-1, 1)).slice(0,7); };
+const monatName = m => MONATE[+m.slice(5)-1];
+const siegerText = (m, w) => w.length>1 ? `Gleichstand im ${monatName(m)}: ${w.join(" und ")} teilen sich ${PREIS}!` : `${w[0]} hat im ${monatName(m)} am meisten gemacht und bekommt ${PREIS}!`;
 // Wann ist jemand nach heute das nächste Mal dran?
 function nextDuty(n){ for(let i=1;i<60;i++){ const k = dkey(addDays(new Date(),i)); if(personFor(k)===n) return k; } }
 const dm = k => `${parse(k).getDate()}.${parse(k).getMonth()+1}.`;
@@ -513,9 +567,13 @@ function feed(){
   for(let i=0;i<7;i++){
     const k = dkey(addDays(new Date(),-i)), d = dayData(k);
     if(d.complete && d.by) f.push({auto:"✅", by:d.by, at:d.at, text:`${d.by} hat den Katzendienst gemacht.`});
+    if(d.abend?.complete) f.push({auto:"🌙", by:d.abend.by, at:d.abend.at, text:`${d.abend.by} hat den Abenddienst gemacht.`});
     if(d.complete && d.spin) f.push({auto:"🎡", by:d.spin.by, at:d.spin.at, text:`${d.spin.by} hat am Glücksrad ${prizeText(d.spin.preis)} gewonnen.`});
     if(d.swap) f.push({auto:"🔄", by:d.swap.by, at:d.swap.at, text:`${d.swap.by} hat den Tausch-Joker gespielt: ${d.swap.mit} übernimmt den ${dm(k)}, ${d.swap.by} dafür den ${dm(d.swap.zurueck)}`});
   }
+  const ab = addDays(new Date(),-7).toISOString();
+  for(const [id,x] of Object.entries(S.extra||{})){ const e = EXTRAS.find(e => id.endsWith("_"+e.k));
+    if(e && x.at > ab) f.push({auto:e.ic, by:x.by, at:x.at, text:`${x.by} hat erledigt: ${e.t}.`}); }
   return f.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 
@@ -538,16 +596,19 @@ function catSvg([f,d,c]){
     ${paw(54)}${paw(86)}</svg>`;
 }
 function renderCats(){
-  const t = today(), n = taskCount(t), box = $("cats"), fell = S.fellTausch ? "1" : "0";
+  // Stimmung 0 bis 4. Nach dem Morgendienst sind sie satt, bis der Abenddienst beginnt.
+  const t = today(), dd = dayData(t), abends = !!dd.complete && abendOffen(), liste = abends ? ABEND : TASKS, d = abends ? dd.abend||{} : dd;
+  const z = liste.filter(x => d.tasks?.[x.k]).length;
+  const n = d.complete ? 4 : !z ? 0 : z>=liste.length-1 ? 3 : z>=liste.length/2 ? 2 : 1, box = $("cats"), fell = S.fellTausch ? "1" : "0";
   // Nur bei Bedarf neu aufbauen, sonst springen die Animationen
   if(box.dataset.fell !== fell){
     box.dataset.fell = fell;
     box.innerHTML = CATS.map((c,i)=>`<button class="cat" data-cat="${i}">${catSvg(FUR[fell==="1" ? 1-i : i])}<i>🧡</i>${c.n}<small></small></button>`).join("");
   }
   CATS.forEach((c,i)=>{ const e = box.children[i]; e.classList.toggle("happy", n>=c.happyAt); e.querySelector("small").textContent = c.mood[n]; });
-  const [w,txt] = POST[n][hash(t+n) % POST[n].length], who = dayData(t).by || personFor(t);
+  const [w,txt] = POST[n][hash(t+n) % POST[n].length], who = d.by || personFor(t);
   $("post").className = "post" + ["", " r", " both"][w];
-  const html = `<b>Post von ${w===2 ? CATS.map(c=>c.n).join(" und ") : CATS[w].n}</b>„${esc(txt.replaceAll("{name}", who).replaceAll("{zeit}", hm(new Date())))}“`;
+  const html = `<b>Post von ${w===2 ? CATS.map(c=>c.n).join(" und ") : CATS[w].n}</b>„${esc(txt.replaceAll("{name}", who).replaceAll("{zeit}", hm(new Date())).replaceAll("{mahl}", abends ? "Abendessen" : "Frühstück"))}“`;
   if($("post")._h !== html){ $("post")._h = html; $("post").innerHTML = html; }
 }
 
@@ -568,9 +629,9 @@ function renderGames(st){
   // Joker
   const rows = [], mineDone = dd.complete && dd.by===me;
   if(my?.tausch > 0) rows.push(["🔄","Tausch-Joker",my.tausch,"Gib deinen Dienst heute ab. Dafür übernimmst du den nächsten der anderen Person.",
-    !dd.complete && personFor(t)===me && S.order.length>1 ? "playSwap" : "", "Spielbar, wenn du dran bist und der Dienst noch offen ist."]);
-  if(my?.doppelt > 0 || (mineDone && dd.double)) rows.push(["✨","Doppelt-Joker",Math.max(0,my?.doppelt||0),"Verdoppelt deine Dienst-Punkte von heute.",
-    mineDone && !dd.double ? "playDouble" : "", mineDone ? "Heute schon gespielt." : "Spielbar, sobald du den Dienst erledigt hast."]);
+    !dd.complete && !dd.abend?.complete && personFor(t)===me && S.order.length>1 ? "playSwap" : "", "Spielbar, wenn du dran bist und heute noch kein Dienst erledigt ist."]);
+  if(my?.doppelt > 0 || (mineDone && dd.double)) rows.push(["✨","Doppelt-Joker",Math.max(0,my?.doppelt||0),"Verdoppelt deine Punkte vom Morgendienst heute.",
+    mineDone && !dd.double ? "playDouble" : "", mineDone ? "Heute schon gespielt." : "Spielbar, sobald du den Morgendienst erledigt hast."]);
   $("jokerCard").hidden = !rows.length;
   $("jokers").innerHTML = rows.map(([ic,n,c,info,id,wait])=>`<div class="joker"><span class="ic">${ic}</span><div><b>${n} × ${c}</b><small>${info}${id?"":" "+wait}</small></div>${id?`<button class="btn sm" id="${id}">Spielen</button>`:""}</div>`).join("");
 
@@ -581,6 +642,25 @@ function renderGames(st){
     ${ok ? `<div class="done" style="margin-top:12px">🎉 Geschafft! Ihr habt euch das verdient: ${esc(g.text)}</div>` : `<p class="hint">Alle Punkte zählen zusammen. Belohnung: ${esc(g.text)}</p>`}
     ${g.n ? `<p class="hint">Schon ${g.n} ${g.n===1?"Ziel":"Ziele"} erreicht.</p>` : ""}
     <button class="btn ${ok?"":"alt"} wide" id="editGoal">${ok?"Neues Ziel starten":"Ziel ändern"}</button>`;
+}
+
+function renderExtras(){
+  $("extras").innerHTML = EXTRAS.map(x => { const {id, bis} = zeitraum(x), d = S.extra?.[id], rest = diffDays(today(), bis);
+    const info = d ? `Erledigt von ${esc(d.by)} am ${dm(dkey(new Date(d.at)))}` : `${x.je==="woche" ? "1-mal pro Woche" : "1-mal pro Monat"} · ${x.p} Punkte · ${rest===0 ? "nur noch heute" : rest===1 ? "noch bis morgen" : `noch bis ${dm(bis)}`}`;
+    return `<button class="task ${d?"on":""}" data-extra="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}<small>${info}</small></span><span class="ck"></span></button>`; }).join("");
+}
+
+function renderMonat(st){
+  const m = today().slice(0,7), {punkte, max} = monatsStand(st, m), v = vormonat(), alt = monatsStand(st, v).sieger;
+  const rest = diffDays(today(), zeitraum({je:"monat"}).bis);
+  $("monat").innerHTML = `<p class="hint" style="margin:-6px 0 8px">${monatName(m)} · ${rest===0 ? "heute ist der letzte Tag" : `noch ${rest} ${rest===1?"Tag":"Tage"}`} · Preis: ${PREIS}</p>
+    ${[...S.order].sort((a,b)=>punkte(b)-punkte(a)).map(p=>`<div class="row">${avatar(p)}<b>${max && punkte(p)===max ? "👑 " : ""}${esc(p)}</b><div class="pts">${punkte(p)}</div></div>`).join("")}
+    <p class="hint">Hier zählt nur, was du gemacht hast. Glücksrad und Doppelt-Joker zählen nicht mit.</p>
+    ${alt.length ? `<div class="done" style="margin-top:12px">🏆 ${esc(siegerText(v, alt))}</div>` : ""}`;
+  // In der ersten Woche des neuen Monats auch gross auf der Startseite
+  $("siegerCard").hidden = !(alt.length && new Date().getDate()<=7);
+  if(alt.length) $("siegerTxt").textContent = `🏆 ${siegerText(v, alt)}`;
+  $("regeln").textContent = `Abenddienst: ${ABEND_PUNKTE} Punkte · ` + EXTRAS.map(x=>`${x.t}: ${x.p} Punkte`).join(" · ");
 }
 
 function renderFeed(){
@@ -623,11 +703,24 @@ function render(){
   const n = TASKS.filter(x=>tk[x.k]).length;
   $("progBar").style.width = (n/TASKS.length*100)+"%";
   $("progTxt").textContent = n===TASKS.length ? "Alles erledigt!" : `${n} von ${TASKS.length} erledigt`;
+  // Vor der Augen-Aufgabe erledigte Tage bleiben erledigt
+  if(dd.complete){ $("progBar").style.width = "100%"; $("progTxt").textContent = "Alles erledigt!"; }
   renderZeit();
+  // Abends
+  const ab = dd.abend || {}, at = ab.tasks || {}, offen = abendOffen(), an = ABEND.filter(x=>at[x.k]).length;
+  $("abendTasks").innerHTML = ABEND.map(x => `<button class="task ${at[x.k]?"on":""} ${offen?"":"zu"}" data-abend="${x.k}"><span class="ic">${x.ic}</span><span class="t">${x.t}</span><span class="ck"></span></button>`).join("");
+  $("abendZeit").hidden = !!ab.complete;
+  $("abendZeit").textContent = offen ? `Alles erledigt: ${ABEND_PUNKTE} Punkte` : `Ab ${ABEND_AB/60}:00 Uhr · ${ABEND_PUNKTE} Punkte`;
+  $("abendBar").style.width = (an/ABEND.length*100)+"%";
+  $("abendTxt").textContent = ab.complete ? `Erledigt von ${ab.by} um ${hm(ab.at)}. Gute Nacht, Simba und Boncuk!` : `${an} von ${ABEND.length} erledigt`;
+  // Ist der Morgen geschafft, steht am Abend der Abenddienst oben
+  const [oben, unten] = dd.complete && offen ? ["abendCard","morgenCard"] : ["morgenCard","abendCard"];
+  if($(oben).nextElementSibling !== $(unten)) $(unten).before($(oben));
+  renderExtras();
   $("doneCard").hidden = !dd.complete;
   if(dd.complete){
     const time = hm(dd.at);
-    $("doneTxt").textContent = `Erledigt von ${dd.by}${time?" um "+time:""} – Simba und Minos sind satt und glücklich.`;
+    $("doneTxt").textContent = `Morgendienst erledigt von ${dd.by}${time?" um "+time:""} – Simba und Boncuk sind satt und glücklich.`;
   }
 
   // Morgen
@@ -652,17 +745,18 @@ function render(){
   const need = STOCK.filter(x => (S.stock?.[x.k]?.level||"voll") !== "voll");
   $("shop").innerHTML = need.length ? need.map(x => { const s = S.stock[x.k];
     return `<li><span style="font-size:24px">${x.ic}</span><span>${x.t}<br><small style="color:var(--mute)">${esc(s.level)} · gemeldet von ${esc(s.by||"?")}</small></span><button class="btn sm" data-bought="${x.k}">Gekauft</button></li>`; }).join("")
-    : `<li><span>Alles da. Simba und Minos sind versorgt.</span></li>`;
+    : `<li><span>Alles da. Simba und Boncuk sind versorgt.</span></li>`;
 
   // Punkte
   const st = stats();
   const ranked = [...S.order].sort((a,b)=>st[b].points-st[a].points);
   $("board").innerHTML = ranked.map((p,i)=>{ const s = st[p];
     return `<div class="row">${avatar(p)}<div><b>${["🥇","🥈","🥉"][i]||""} ${esc(p)}</b>
-      <div style="font-size:14px;color:var(--mute)">${s.done} Dienste · Serie ${s.cur} (Rekord ${s.best})${s.tausch+s.doppelt>0 ? ` · 🃏 ${s.tausch+s.doppelt}` : ""}</div>
+      <div style="font-size:14px;color:var(--mute)">${s.done} Dienste${s.abende ? ` · ${s.abende} abends` : ""}${s.extras ? ` · ${s.extras} Extra` : ""} · Serie ${s.cur} (Rekord ${s.best})${s.tausch+s.doppelt>0 ? ` · 🃏 ${s.tausch+s.doppelt}` : ""}</div>
       <div class="badges">${BADGES.map(b=>`<span class="badge ${b.test(s)?"":"off"}">${b.t}</span>`).join("")}${SECRETS.map(b=>b.test(s) ? `<button class="badge" data-secret="${b.k}" data-of="${esc(p)}">${b.t}</button>` : `<span class="badge off">❓</span>`).join("")}</div></div>
       <div class="pts">${s.points}</div></div>`; }).join("");
 
+  renderMonat(st);
   renderGames(st);
   renderFeed();
 
@@ -699,14 +793,34 @@ document.addEventListener("click", async e => {
     const tasks = {...(dd.tasks||{}), [b.dataset.task]: on};
     const all = TASKS.every(x=>tasks[x.k]);
     const ch = {[`tage.${k}.tasks.${b.dataset.task}`]: on}, jetzt = new Date(), basis = stufe(t, jetzt).punkte;
-    if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.at`] = jetzt.toISOString(); ch[`tage.${k}.basis`] = basis; }
-    if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.at`] = DEL; ch[`tage.${k}.basis`] = DEL; }
+    if(all && !dd.complete){ ch[`tage.${k}.complete`] = true; ch[`tage.${k}.by`] = me; ch[`tage.${k}.soll`] = personFor(t); ch[`tage.${k}.at`] = jetzt.toISOString(); ch[`tage.${k}.basis`] = basis; }
+    if(!all && dd.complete){ ch[`tage.${k}.complete`] = DEL; ch[`tage.${k}.by`] = DEL; ch[`tage.${k}.soll`] = DEL; ch[`tage.${k}.at`] = DEL; ch[`tage.${k}.basis`] = DEL; }
     // Für das Abzeichen: womit wurde angefangen?
     if(on && !taskCount(t)) ch[`tage.${k}.first`] = b.dataset.task;
     // Für den Kurzbefehl: eJJJJMMTT = wer es gemacht hat, Feld fehlt solange offen
     const e = all && !dd.complete ? me : !all && dd.complete ? DEL : null;
     if(!await save(ch, e && {["e"+k.slice(1)]: e})) return;
     if(all && !dd.complete){ celebrate(); toast(personFor(t)===me ? `+${basis} Punkte! Super gemacht 🎉` : `+${basis+5} Punkte! Danke fürs Einspringen 🦸`); }
+    return;
+  }
+  if(b.dataset.abend){
+    if(!me){ askMe(); return; }
+    if(!abendOffen()){ toast(`Der Abenddienst geht ab ${ABEND_AB/60}:00 Uhr.`); return; }
+    const t = today(), p = `tage.${fkey(t)}.abend`, a = dayData(t).abend || {}, on = !a.tasks?.[b.dataset.abend];
+    const tasks = {...a.tasks, [b.dataset.abend]: on}, all = ABEND.every(x=>tasks[x.k]), ch = {[`${p}.tasks.${b.dataset.abend}`]: on};
+    const neu = {complete:true, by:me, soll:personFor(t), at:new Date().toISOString(), basis:ABEND_PUNKTE};
+    if(all !== !!a.complete) for(const f in neu) ch[`${p}.${f}`] = all ? neu[f] : DEL;
+    if(!await save(ch)) return;
+    if(all && !a.complete){ celebrate(); toast(neu.soll===me ? `+${ABEND_PUNKTE} Punkte! Gute Nacht 🌙` : `+${ABEND_PUNKTE+5} Punkte! Danke fürs Einspringen 🦸`); }
+    return;
+  }
+  if(b.dataset.extra){
+    if(!me){ askMe(); return; }
+    const x = EXTRAS.find(x=>x.k===b.dataset.extra), {id} = zeitraum(x), d = S.extra?.[id];
+    if(d && d.by!==me){ toast(`Das hat ${d.by} schon gemacht.`); return; }
+    // Am Serverstand prüfen: Punkte bekommt nur, wer zuerst abhakt
+    if(await tryPlay(() => { const j = S.extra?.[id];
+      return d ? j?.by===me && {[`extra.${id}`]: DEL} : !j && {[`extra.${id}`]: {by:me, at:new Date().toISOString(), punkte:x.p}}; }) && !d){ celebrate(); toast(`+${x.p} Punkte! Danke 🧡`); }
     return;
   }
   if(b.dataset.close !== undefined){ closeSheet(); return; }
@@ -729,7 +843,7 @@ document.addEventListener("click", async e => {
   if(b.dataset.swapwith){
     const t = today(), p = b.dataset.swapwith; closeSheet();
     if(await tryPlay(() => { const d = dayData(t), z = nextDuty(p);
-      return z && !d.complete && !d.swap && personFor(t)===me && stats()[me]?.tausch>0 && {
+      return z && !d.complete && !d.abend?.complete && !d.swap && personFor(t)===me && stats()[me]?.tausch>0 && {
         [`overrides.${fkey(t)}`]: p, [`overrides.${fkey(z)}`]: me,
         [`tage.${fkey(t)}.swap`]: {by:me, mit:p, zurueck:z, at:new Date().toISOString()}}; })) toast(`Joker gespielt: ${p} übernimmt heute.`);
     return;
@@ -813,7 +927,7 @@ function setup(){
     <p class="hint" style="margin-bottom:12px">Getauschte Tage bleiben erhalten.</p>
     <button class="btn" id="saveSetup" style="width:100%">Speichern</button>
     <button class="btn alt wide" id="editFerien">Ferien eintragen${S.ferien && S.ferien.bis >= today() ? ` (${dm(S.ferien.von)} bis ${dm(S.ferien.bis)})` : ""}</button>
-    <button class="btn alt wide" id="swapFur">Fellfarben von Simba und Minos tauschen</button>`);
+    <button class="btn alt wide" id="swapFur">Fellfarben von Simba und Boncuk tauschen</button>`);
   $("fNames").addEventListener("input", () => { const n = $("fNames").value.split(",").map(s=>s.trim()).filter(Boolean);
     $("fToday").innerHTML = n.map(p=>`<option>${esc(p)}</option>`).join(""); });
 }
@@ -883,8 +997,9 @@ function askCode(){
   try { store = (FIREBASE_CONFIG && FAMILY_CODE) ? await firebaseStore() : demoStore(); }
   catch(err){ console.error(err); store = demoStore(); toast("Keine Verbindung – Demo-Modus"); }
   store.subscribe(s => { S = s; render(); if(!me) askMe(); });
-  // Um Mitternacht neu zeichnen
-  setInterval(() => { if(render._d !== today()){ render._d = today(); render(); } else { renderCats(); renderZeit(); } }, 60000); render._d = today();
+  // Um Mitternacht und beim Start des Abenddienstes neu zeichnen
+  const phase = () => today() + abendOffen();
+  setInterval(() => { if(render._d !== phase()){ render._d = phase(); render(); } else { renderCats(); renderZeit(); } }, 60000); render._d = phase();
   document.addEventListener("visibilitychange", () => { if(!document.hidden) render(); });
   if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
