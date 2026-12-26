@@ -49,6 +49,9 @@ Kurzbefehle → `+` → Name „Katzendienst erledigt?“:
 Danach Automation → `+` → Tageszeit → 08:00, täglich → Sofort ausführen → „Katzendienst erledigt?“.
 
 ## Spielregeln
+- **Punkte nach Uhrzeit:** Dienst erledigt bis 07:30 = 15 Punkte, bis 09:00 = 12, später = 10. Samstag, Sonntag und in den Ferien zwei Stunden später (09:30 und 11:00). Es zählt die Schweizer Uhrzeit beim letzten Haken.
+- **Einspringen:** 5 Extrapunkte dazu.
+- **Ferien:** eintragen unter Plan → Einstellungen → „Ferien eintragen“.
 - **Glücksrad:** einmal pro Tag, für die Person, die den Dienst gemacht hat. 12 gleich grosse Felder: 10 mit Punkten (+2 bis +10), 2 mit Joker.
 - **Tausch-Joker:** gibt den heutigen Dienst ab, dafür übernimmt man den nächsten der anderen Person.
 - **Doppelt-Joker:** verdoppelt die Dienst-Punkte des Tages (nicht die vom Glücksrad).
@@ -57,5 +60,7 @@ Danach Automation → `+` → Tageszeit → 08:00, täglich → Sofort ausführe
 
 ## Daten in Firestore
 - `familien/<Code>`: neu dazu `tage.dJJJJMMTT.spin`, `.double`, `.swap`, `.first`, ausserdem `pinn` (Nachrichten, höchstens 50), `ziel` und `fellTausch`. Punkte und Joker berechnet die App daraus.
+- `tage.dJJJJMMTT.basis`: Punkte nach Uhrzeit (15, 12 oder 10), beim Abhaken gespeichert. Tage ohne dieses Feld zählen 10, so bleiben alte Punkte gleich.
+- `ferien`: `{von, bis}` als `JJJJ-MM-TT`, beide Tage eingeschlossen.
 - `familien/<Code>/plan/tage`: unverändert (`d…` Name, `s…` Spruch).
 - `familien/<Code>/plan/erledigt`: `eJJJJMMTT` = wer den Dienst gemacht hat. Das Feld fehlt, solange er offen ist.
