@@ -55,6 +55,7 @@ Gemeint ist der Morgendienst. Der Abenddienst steht nicht in `plan/erledigt`.
 - **Abends (ab 15:00 Uhr):** Trockenfutter, Wasser, Katzenklo. Dran ist dieselbe Person wie am Morgen.
 - **Einmal pro Woche (Montag bis Sonntag):** Simba und Boncuk bürsten.
 - **Einmal pro Monat:** Katzenstreu wechseln und Katzentoilette reinigen; Krallen schneiden.
+- Auf der Seite „Heute“ sind Morgens, Abends, Woche und Monat zugeklappt, Antippen öffnet die Aufgaben.
 - Wochen- und Monatsaufgaben kann jeder erledigen. Punkte bekommt, wer zuerst abhakt.
 
 ## Spielregeln
